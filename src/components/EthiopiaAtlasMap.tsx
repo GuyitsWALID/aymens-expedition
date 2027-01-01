@@ -561,7 +561,7 @@ export function EthiopiaAtlasMap({
                     key={activePreviewDest.id}
                     destination={activePreviewDest}
                     mode="popover"
-                    highlightTours={highlightTours}
+                    onClose={() => { setHoveredId(null); setIsAutoTouring(false); }}
                     onMouseEnter={() => openHoverCard(activePreviewDest.id)}
                     onMouseLeave={() => scheduleCloseHoverCard(activePreviewDest.id)}
                     onOpenStory={() => handlePinClick(activePreviewDest)}
@@ -823,7 +823,6 @@ export function EthiopiaAtlasMap({
               key={mobileGalleryDest.id}
               destination={mobileGalleryDest}
               mode="sheet"
-              highlightTours={highlightTours}
               onClose={() => setMobileGalleryDest(null)}
               onOpenStory={() => handlePinClick(mobileGalleryDest)}
             />
@@ -835,8 +834,8 @@ export function EthiopiaAtlasMap({
 }
 
 function clampDesktopPopover(pinX: number, pinY: number, vw: number, vh: number) {
-  const popoverW = 388;
-  const popoverH = 318;
+  const popoverW = Math.min(540, vw * 0.43);
+  const popoverH = Math.min(Math.max(240, vh - 104), 255 + Math.min(popoverW, vh) * 0.483);
   const gap = 30;
   const edge = 18;
 
@@ -848,7 +847,8 @@ function clampDesktopPopover(pinX: number, pinY: number, vw: number, vh: number)
   left = Math.max(edge, Math.min(vw - popoverW - edge, left));
 
   // Center vertically relative to pin, clamped below FloatingHud and above .map-tools
-  const top = Math.max(84, Math.min(vh - popoverH - 88, pinY - popoverH * 0.46));
+  const inset = Math.min(84, (vh - popoverH) / 2);
+  const top = Math.max(inset, Math.min(vh - popoverH - inset, pinY - popoverH * 0.46));
 
   return { left, top };
 }

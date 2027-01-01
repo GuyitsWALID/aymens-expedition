@@ -1,3 +1,4 @@
+import { initialGallery } from '../data/pinGalleries';
 import type { Destination } from '../types/atlas';
 import { getDestinationLatLon } from '../data/ethiopiaGeo';
 
@@ -77,22 +78,23 @@ export async function loadDestinations(fallback: Destination[]): Promise<Destina
 export async function saveDestinations(destinations: Destination[]): Promise<void> {
   if (typeof window === 'undefined') return;
   const ordered = normalizeOrders(destinations);
+  let db: IDBDatabase;
   try {
-    const db = await openAtlasDb();
+    db = await openAtlasDb();
+  } catch {
+    // Only use the fallback when reads would also use it. Propagate quota failures.
+    window.localStorage.setItem(FALLBACK_LS_KEY, JSON.stringify(ordered));
+    return;
+  }
+  try {
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, 'readwrite');
       tx.objectStore(STORE_NAME).put(ordered, RECORD_KEY);
       tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
     });
+  } finally {
     db.close();
-    return;
-  } catch {
-    try {
-      window.localStorage.setItem(FALLBACK_LS_KEY, JSON.stringify(ordered));
-    } catch {
-      // Exceeded quota or private mode
-    }
   }
 }
 
@@ -120,7 +122,11 @@ export async function clearStoredDestinations(): Promise<void> {
 export function normalizeOrders(destinations: Destination[]): Destination[] {
   return [...destinations]
     .sort((a, b) => a.order - b.order)
-    .map((dest, index) => ({ ...dest, order: index + 1 }));
+    .map((dest, index) => ({
+      ...dest,
+      order: index + 1,
+      galleryPhotos: Array.isArray(dest.galleryPhotos) ? dest.galleryPhotos : initialGallery(dest),
+    }));
 }
 
 /**
@@ -134,7 +140,7 @@ export function compressImageFile(file: File, maxDimension = 1600, quality = 0.8
     reader.onload = () => {
       const dataUrl = reader.result as string;
       const img = new Image();
-      img.onerror = () => resolve(dataUrl);
+      img.onerror = () => reject(new Error('Unsupported image'));
       img.onload = () => {
         const { width, height } = img;
         if (width <= maxDimension && height <= maxDimension && file.size < 450_000) {
@@ -172,7 +178,7 @@ export function downloadAtlasJson(destinations: Destination[]): void {
   if (typeof window === 'undefined') return;
   const payload = {
     schema: 'aymen-survival-field-atlas',
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     destinations: normalizeOrders(destinations),
   };

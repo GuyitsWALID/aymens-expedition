@@ -95,7 +95,9 @@ export interface Destination {
   storyParagraphs: string[];
   fieldNotes: FieldNote[];
   photos: DestinationPhoto[];
-  /** ID of the single unique signature photo revealed on desktop hover */
+  /** Independent, ordered selection for the map. Absent in legacy exports. */
+  galleryPhotos?: DestinationPhoto[];
+  /** Signature photo for the map marker and story cover. */
   hoverPhotoId: string;
   videos: VideoLink[];
   featuredInTours: boolean;

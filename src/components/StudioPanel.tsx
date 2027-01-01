@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { motion } from 'framer-motion';
 import {
+  Images,
   ArrowDown,
   ArrowUp,
   Check,
@@ -44,14 +45,15 @@ import {
 import { detectVideoPlatform, parseVideoUrl } from '../lib/videoParser';
 
 interface StudioPanelProps {
+  saveFailed: boolean;
   destinations: Destination[];
-  onChangeDestinations: (next: Destination[]) => void;
+  onChangeDestinations: React.Dispatch<React.SetStateAction<Destination[]>>;
   onResetToStarter: () => void;
   onClose: () => void;
   onPreviewDestination: (dest: Destination) => void;
 }
 
-type EditorTab = 'pin' | 'story' | 'media';
+type EditorTab = 'pin' | 'story' | 'media' | 'gallery';
 
 const PILLARS: StoryPillar[] = [
   'Wild Terrain',
@@ -86,17 +88,18 @@ function createBlankDestination(order: number): Destination {
     storySubtitle: 'Click the map to adjust this pin, then add your own field photos and story.',
     storyParagraphs: [
       'Write your first-person dispatch here. Separate paragraphs with a blank line so your story reads with generous magazine pacing.',
-      'Add practical guide tips in the Field Notes panel below, upload camera-roll photos in Photos & Videos, and star your favorite frame as the Map Hover Preview.',
+      'Add practical guide tips in the Field Notes panel below, add story media and select a separate set of photos for the pin gallery.',
     ],
     fieldNotes: [
       { label: 'Best Season', value: 'October to March for crisp mountain skies' },
       { label: 'Survival Kit', value: 'Warm evening layers, trail boots, and reusable water bottles' },
     ],
+    galleryPhotos: [],
     photos: [
       {
         id: `photo-${Date.now()}`,
         url: '/images/addis-piassa-2.jpg',
-        caption: 'Replace or add your own uploaded photographs in the Photos & Videos tab.',
+        caption: 'Replace or add your own uploaded photographs in the Story Media tab.',
         locationNote: 'Ethiopian Highlands',
       },
     ],
@@ -110,6 +113,7 @@ function createBlankDestination(order: number): Destination {
 }
 
 export function StudioPanel({
+  saveFailed,
   destinations,
   onChangeDestinations,
   onResetToStarter,
@@ -123,7 +127,7 @@ export function StudioPanel({
 
   const [selectedId, setSelectedId] = useState<string>(ordered[0]?.id ?? '');
   const [activeTab, setActiveTab] = useState<EditorTab>('pin');
-  const [statusMessage, setStatusMessage] = useState<string>('Synced to IndexedDB');
+  const [statusMessage, setStatusMessage] = useState<string>('Saved on this device');
   const [isDraggingPhoto, setIsDraggingPhoto] = useState(false);
   const [newPhotoUrl, setNewPhotoUrl] = useState('');
   const [newPhotoCaption, setNewPhotoCaption] = useState('');
@@ -137,6 +141,10 @@ export function StudioPanel({
 
   const selected = ordered.find((d) => d.id === selectedId) ?? ordered[0];
 
+  const editingGallery = activeTab === 'gallery';
+  const photos = editingGallery ? selected?.galleryPhotos ?? [] : selected?.photos ?? [];
+  const otherPhotos = editingGallery ? selected?.photos ?? [] : selected?.galleryPhotos ?? [];
+
   const flashStatus = (msg: string) => {
     setStatusMessage(msg);
   };
@@ -145,7 +153,7 @@ export function StudioPanel({
     if (!selected) return;
     const next = ordered.map((d) => (d.id === selected.id ? { ...d, ...patch } : d));
     onChangeDestinations(next);
-    flashStatus('Saved to Atlas');
+    flashStatus('Updated');
   };
 
   const handleAddStop = () => {
@@ -197,13 +205,33 @@ export function StudioPanel({
     flashStatus(`Pin moved to ${formatted}`);
   };
 
+  const setPhotos = (next: DestinationPhoto[]) => {
+    if (editingGallery) {
+      updateSelected({ galleryPhotos: next });
+    } else {
+      const cover = next.find(p => p.id === selected.hoverPhotoId) ?? next[0];
+      updateSelected({ photos: next, hoverPhotoId: cover?.id ?? '' });
+    }
+  };
+
+  const copyPhoto = (photo: DestinationPhoto) => {
+    const copy = { ...photo, id: 'copy-' + Date.now() };
+    if (editingGallery) {
+      updateSelected({ photos: [...otherPhotos, copy], hoverPhotoId: selected.hoverPhotoId || copy.id });
+    } else {
+      updateSelected({ galleryPhotos: [...otherPhotos, copy] });
+    }
+  };
+
   // Local photo upload handler (drag & drop or file picker -> compressed -> IndexedDB)
   const handleFilesUpload = async (files: FileList | null) => {
     if (!files || files.length === 0 || !selected) return;
-    flashStatus('Compressing & saving photos...');
+    // Snapshot files before the picker resets or a drop event ends.
+    const batch = Array.from(files);
+    flashStatus('Preparing photos…');
     const added: DestinationPhoto[] = [];
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
+    for (let i = 0; i < batch.length; i++) {
+      const file = batch[i];
       if (!file.type.startsWith('image/')) continue;
       try {
         const dataUrl = await compressImageFile(file);
@@ -218,12 +246,16 @@ export function StudioPanel({
       }
     }
     if (added.length > 0) {
-      const updatedPhotos = [...selected.photos, ...added];
-      updateSelected({
-        photos: updatedPhotos,
-        hoverPhotoId: selected.hoverPhotoId || updatedPhotos[0].id,
-      });
-      flashStatus(`Uploaded ${added.length} photo${added.length > 1 ? 's' : ''} to IndexedDB`);
+      // The editor may have changed while these files were being compressed.
+      onChangeDestinations(current => current.map(dest => {
+        if (dest.id !== selected.id) return dest;
+        return editingGallery
+          ? { ...dest, galleryPhotos: [...(dest.galleryPhotos ?? []), ...added] }
+          : { ...dest, photos: [...dest.photos, ...added], hoverPhotoId: dest.hoverPhotoId || added[0].id };
+      }));
+      flashStatus('Added ' + added.length + ' to ' + selected.shortName);
+    } else {
+      flashStatus('No readable images selected');
     }
   };
 
@@ -241,11 +273,7 @@ export function StudioPanel({
       caption: newPhotoCaption.trim() || `${selected.title} field frame`,
       locationNote: selected.title,
     };
-    const updatedPhotos = [...selected.photos, photo];
-    updateSelected({
-      photos: updatedPhotos,
-      hoverPhotoId: selected.hoverPhotoId || photo.id,
-    });
+    setPhotos([...photos, photo]);
     setNewPhotoUrl('');
     setNewPhotoCaption('');
     flashStatus('Photo URL added');
@@ -253,29 +281,22 @@ export function StudioPanel({
 
   const handleUpdatePhoto = (photoId: string, patch: Partial<DestinationPhoto>) => {
     if (!selected) return;
-    updateSelected({
-      photos: selected.photos.map((p) => (p.id === photoId ? { ...p, ...patch } : p)),
-    });
+    setPhotos(photos.map(p => p.id === photoId ? { ...p, ...patch } : p));
   };
 
   const handleMovePhoto = (idx: number, delta: -1 | 1) => {
     if (!selected) return;
     const target = idx + delta;
-    if (target < 0 || target >= selected.photos.length) return;
-    const copy = [...selected.photos];
+    if (target < 0 || target >= photos.length) return;
+    const copy = [...photos];
     const [moved] = copy.splice(idx, 1);
     copy.splice(target, 0, moved);
-    updateSelected({ photos: copy });
+    setPhotos(copy);
   };
 
   const handleDeletePhoto = (photoId: string) => {
     if (!selected) return;
-    const remaining = selected.photos.filter((p) => p.id !== photoId);
-    updateSelected({
-      photos: remaining,
-      hoverPhotoId:
-        selected.hoverPhotoId === photoId ? (remaining[0]?.id ?? '') : selected.hoverPhotoId,
-    });
+    setPhotos(photos.filter(p => p.id !== photoId));
   };
 
   const handleAddVideo = () => {
@@ -369,7 +390,7 @@ export function StudioPanel({
                 Aymen&apos;s Atlas Studio
               </h2>
               <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8A6D4F]">
-                Pin &amp; Story Control Panel · IndexedDB Persistent CMS
+                Photos and stories · Saved in this browser
               </p>
             </div>
           </div>
@@ -403,6 +424,11 @@ export function StudioPanel({
           </div>
         </header>
 
+        {saveFailed && (
+          <p role="alert" className="bg-red-900 px-5 py-2 text-sm text-white">
+            Changes couldn’t be saved in this browser. Export a backup before leaving and check available storage.
+          </p>
+        )}
         {/* BODY: LEFT TRAIL RAIL + RIGHT EDITOR WORKSPACE */}
         <div className="flex min-h-0 flex-1 flex-col md:flex-row">
           {/* LEFT RAIL — EXPEDITION TRAIL ORDER & BACKUP CONTROLS */}
@@ -551,15 +577,16 @@ export function StudioPanel({
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             {/* Editor Sub-Tabs & Stop Delete */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#5E4934]/14 bg-[#FAF4EB] px-5 py-3">
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {[
                   { id: 'pin' as const, label: '1. Pin & Mood', icon: MapPin },
                   { id: 'story' as const, label: '2. Story & Notes', icon: FileText },
                   {
                     id: 'media' as const,
-                    label: `3. Photos (${selected.photos.length}) & Videos (${selected.videos.length})`,
+                    label: '3. Story Media',
                     icon: ImageIcon,
                   },
+                  { id: 'gallery' as const, label: `4. Pin Gallery (${selected.galleryPhotos?.length ?? 0})`, icon: Images },
                 ].map((t) => {
                   const Icon = t.icon;
                   const active = activeTab === t.id;
@@ -947,17 +974,18 @@ export function StudioPanel({
               )}
 
               {/* TAB 3: PHOTO UPLOAD / REORDER / HOVER PICKER + VIDEO LINKS */}
-              {activeTab === 'media' && (
+              {(activeTab === 'media' || editingGallery) && (
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
                   {/* PHOTO MANAGER */}
                   <div className="space-y-4 lg:col-span-7">
                     <div>
                       <h3 className="font-editorial text-xl font-semibold text-[#1E1610]">
-                        Photographs &amp; Map Hover Preview
+                        {editingGallery ? 'Pin gallery' : 'Story photographs'}
                       </h3>
                       <p className="text-[12.5px] text-[#725C47]">
-                        Upload local images (saved persistently in IndexedDB) or paste a URL. Star
-                        the single signature photo that floats beside this pin on map hover.
+                        {editingGallery
+                          ? 'Start with seven photos or add as many as you like. The first opens on hover or long press. Changes here only affect the gallery.'
+                          : 'These photos appear on Learn more. Star a cover for the story and map marker, or copy a photo to the pin gallery.'}
                       </p>
                     </div>
 
@@ -1003,7 +1031,7 @@ export function StudioPanel({
                         value={newPhotoUrl}
                         onChange={(e) => setNewPhotoUrl(e.target.value)}
                         placeholder="Or paste external image URL (https://...)"
-                        className="flex-1 rounded-xl border border-[#5E4934]/18 bg-white px-3 py-2 text-[12.5px]"
+                        className="min-w-0 flex-1 rounded-xl border border-[#5E4934]/18 bg-white px-3 py-2 text-[12.5px]"
                       />
                       <input
                         type="text"
@@ -1024,8 +1052,9 @@ export function StudioPanel({
 
                     {/* Photo List */}
                     <div className="space-y-3">
-                      {selected.photos.map((photo, idx) => {
-                        const isHoverSignature =
+                      {photos.map((photo, idx) => {
+                        const copied = otherPhotos.some(other => other.url === photo.url);
+                        const isHoverSignature = editingGallery ? idx === 0 :
                           selected.hoverPhotoId === photo.id ||
                           (!selected.hoverPhotoId && idx === 0);
                         return (
@@ -1038,10 +1067,10 @@ export function StudioPanel({
                             }`}
                           >
                             <div className="relative h-24 w-full shrink-0 overflow-hidden rounded-xl bg-[#221A14] sm:w-32">
-                              <AtlasImage src={photo.url} alt={photo.caption} />
+                              <AtlasImage src={photo.url} alt={photo.caption} loading="lazy" />
                               {isHoverSignature && (
                                 <span className="absolute left-1.5 top-1.5 rounded-full bg-[#D98A2B] px-2 py-0.5 font-mono text-[8.5px] font-semibold uppercase text-[#1B1208]">
-                                  ★ Hover Preview
+                                  {editingGallery ? 'Opening photo' : '★ Cover'}
                                 </span>
                               )}
                             </div>
@@ -1067,7 +1096,7 @@ export function StudioPanel({
                               />
 
                               <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                                <button
+                                {!editingGallery && <button
                                   type="button"
                                   onClick={() => updateSelected({ hoverPhotoId: photo.id })}
                                   className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] ${
@@ -1079,7 +1108,12 @@ export function StudioPanel({
                                   <Star
                                     className={`h-3 w-3 ${isHoverSignature ? 'fill-current' : ''}`}
                                   />
-                                  {isHoverSignature ? 'Hover Cover' : 'Set Hover Preview'}
+                                  {isHoverSignature ? 'Story cover' : 'Set cover'}
+                                </button>}
+                                <button type="button" disabled={copied} onClick={() => copyPhoto(photo)}
+                                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#5E4934]/20 px-2.5 py-1 text-[11px] font-semibold text-[#29573f] disabled:cursor-default disabled:border-transparent">
+                                  {copied ? <Check size={13} /> : <Plus size={13} />}
+                                  {editingGallery ? (copied ? 'In story' : 'Copy to story') : (copied ? 'In gallery' : 'Copy to gallery')}
                                 </button>
 
                                 <div className="flex items-center gap-1">
@@ -1095,7 +1129,7 @@ export function StudioPanel({
                                   <button
                                     type="button"
                                     onClick={() => handleMovePhoto(idx, 1)}
-                                    disabled={idx === selected.photos.length - 1}
+                                    disabled={idx === photos.length - 1}
                                     aria-label="Move photo down"
                                     className="cursor-pointer rounded-lg border border-[#5E4934]/15 p-1 text-[#66503C] disabled:opacity-30"
                                   >
@@ -1118,7 +1152,25 @@ export function StudioPanel({
                     </div>
                   </div>
 
-                  {/* VIDEO LINKS MANAGER */}
+                  {editingGallery ? (
+                    <aside className="space-y-4 lg:col-span-5">
+                      <h3 className="font-editorial text-xl font-semibold">From the story</h3>
+                      <p className="text-[13px] text-[#725C47]">Reuse a photograph without changing the Learn more page. Each copy has its own caption and position.</p>
+                      <div className="grid grid-cols-2 gap-3">
+                        {otherPhotos.map(photo => {
+                          const included = photos.some(p => p.url === photo.url);
+                          return (
+                            <button key={photo.id} type="button" disabled={included}
+                              onClick={() => setPhotos([...photos, { ...photo, id: 'copy-' + Date.now() }])}
+                              className="cursor-pointer overflow-hidden rounded-xl border border-[#5E4934]/20 bg-white disabled:cursor-default">
+                              <div className="aspect-video"><AtlasImage src={photo.url} alt={photo.caption} loading="lazy" /></div>
+                              <span className="block py-2 text-xs font-semibold text-[#29573f]">{included ? '✓ In gallery' : '+ Add to gallery'}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </aside>
+                  ) : (
                   <div className="space-y-4 lg:col-span-5">
                     <div>
                       <h3 className="font-editorial text-xl font-semibold text-[#1E1610]">
@@ -1214,6 +1266,7 @@ export function StudioPanel({
                       )}
                     </div>
                   </div>
+                  )}
                 </div>
               )}
             </div>

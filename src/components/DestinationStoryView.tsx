@@ -531,6 +531,9 @@ export function DestinationStoryView({
                 <div className="mt-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
                   <p className="max-w-2xl text-[14.5px] leading-relaxed" style={{ color: theme.text }}>
                     {activePhoto.caption}
+                    {activePhoto.url.startsWith('/gallery/') && (
+                      <a className="ml-2 text-xs underline" href="/gallery/credits.html" target="_blank" rel="noreferrer">Photo credits</a>
+                    )}
                   </p>
                   {activePhoto.locationNote && (
                     <span className="shrink-0 font-mono text-[12px]" style={{ color: theme.muted }}>

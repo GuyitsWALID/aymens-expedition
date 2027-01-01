@@ -17,6 +17,7 @@ export function AdminStudioPage() {
   const [destinations, setDestinations] = useState<Destination[]>(() =>
     normalizeOrders(STARTER_DESTINATIONS)
   );
+  const [saveFailed, setSaveFailed] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -33,11 +34,16 @@ export function AdminStudioPage() {
 
   useEffect(() => {
     if (!hydrated) return;
-    void saveDestinations(destinations);
+    let current = true;
+    void saveDestinations(destinations).then(
+      () => { if (current) setSaveFailed(false); },
+      () => { if (current) setSaveFailed(true); }
+    );
+    return () => { current = false; };
   }, [destinations, hydrated]);
 
-  const handleChangeDestinations = useCallback((next: Destination[]) => {
-    setDestinations(normalizeOrders(next));
+  const handleChangeDestinations = useCallback((next: React.SetStateAction<Destination[]>) => {
+    setDestinations(current => normalizeOrders(typeof next === 'function' ? next(current) : next));
   }, []);
 
   const handleResetToStarter = useCallback(() => {
@@ -48,6 +54,7 @@ export function AdminStudioPage() {
   return (
     <div className="min-h-[100dvh] w-full bg-[#24180F]">
       <StudioPanel
+        saveFailed={saveFailed}
         destinations={destinations}
         onChangeDestinations={handleChangeDestinations}
         onResetToStarter={handleResetToStarter}
