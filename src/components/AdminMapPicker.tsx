@@ -11,7 +11,6 @@ import {
   getDestinationLatLon,
 } from '../data/ethiopiaGeo';
 import { buildNaturalMapStyle } from '../data/naturalMapStyle';
-import { Pushpin3D } from './Pushpin3D';
 
 interface AdminMapPickerProps {
   destinations: Destination[];
@@ -21,8 +20,8 @@ interface AdminMapPickerProps {
 }
 
 /**
- * Real interactive zoomable MapLibre GL Ethiopia picker inside private `/admin` Studio.
- * Zoom right into any town, valley, or mountain pass and click to drop a 3D pushpin at exact GPS.
+ * Interactive zoomable MapLibre GL Ethiopia picker inside `/admin` Studio.
+ * Zoom right into any town, crater, or mountain pass and tap/click to move the active pin.
  */
 export function AdminMapPicker({
   destinations,
@@ -60,10 +59,10 @@ export function AdminMapPicker({
       container,
       style: buildNaturalMapStyle(destRef.current, -1),
       center: ETHIOPIA_DEFAULT_CENTER,
-      zoom: 4.9,
+      zoom: 4.35,
       minZoom: 3.5,
       maxZoom: 16,
-      attributionControl: { compact: true },
+      attributionControl: false,
       canvasContextAttributes: {
         antialias: true,
         preserveDrawingBuffer: true,
@@ -111,13 +110,15 @@ export function AdminMapPicker({
   }, [destinations, ready, syncPins]);
 
   return (
-    <div className="relative mt-2 aspect-[16/10] w-full cursor-crosshair overflow-hidden rounded-xl border border-[#103b32]/25 bg-[#244739] shadow-inner">
+    <div className="relative mt-2 aspect-[4/3] w-full cursor-crosshair overflow-hidden rounded-2xl border border-[#103B32]/15 bg-[#244739] shadow-sm sm:aspect-[16/10]">
       <div ref={containerRef} className="h-full w-full" />
 
-      {/* Live projected 3D pushpins */}
+      {/* Clean natural-theme projected pins */}
       <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
         {destinations.map((dest) => {
           const isCurrent = dest.id === selectedId;
+          const cover =
+            dest.photos.find((p) => p.id === dest.hoverPhotoId)?.url ?? dest.photos[0]?.url;
           return (
             <div
               key={dest.id}
@@ -128,23 +129,48 @@ export function AdminMapPicker({
                 position: 'absolute',
                 left: 0,
                 top: 0,
-                opacity: ready ? (isCurrent ? 1 : 0.72) : 0,
+                opacity: ready ? 1 : 0,
               }}
               className={isCurrent ? 'z-30' : 'z-10'}
             >
-              <Pushpin3D
-                tone={isCurrent ? 'brass' : 'crimson'}
-                isElevated={isCurrent}
-                showTourHalo={isCurrent}
-                scale={isCurrent ? 0.76 : 0.58}
-              />
+              <div
+                style={{ transform: 'translate(-50%, -100%)' }}
+                className={`relative flex items-center justify-center rounded-full border-2 transition-all ${
+                  isCurrent
+                    ? 'h-9 w-9 border-[#FFBD54] bg-[#103B32] shadow-[0_6px_18px_rgba(6,24,19,0.5),0_0_0_4px_rgba(255,189,84,0.42)]'
+                    : 'h-6 w-6 border-white/90 bg-[#103B32]/90 opacity-80 shadow-md'
+                }`}
+              >
+                {cover ? (
+                  <img
+                    src={cover}
+                    alt=""
+                    className="h-full w-full rounded-full object-cover"
+                    draggable={false}
+                  />
+                ) : (
+                  <span className="font-mono text-[9px] font-bold text-white">{dest.order}</span>
+                )}
+                <span
+                  className={`absolute -bottom-[5px] left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border-b-2 border-r-2 ${
+                    isCurrent
+                      ? 'border-[#FFBD54] bg-[#FFBD54]'
+                      : 'border-white/90 bg-white/90'
+                  }`}
+                />
+              </div>
             </div>
           );
         })}
       </div>
 
-      <div className="pointer-events-none absolute left-2 top-2 z-30 w-fit rounded-md border border-white/20 bg-[#103B32]/85 px-2.5 py-1 font-mono text-[9.5px] text-[#F4F7F2] backdrop-blur-sm">
-        Scroll to zoom · Click anywhere to pin &ldquo;{selectedName}&rdquo;
+      {/* Kept clear of the top-right zoom controls on narrow mobile screens */}
+      <div className="pointer-events-none absolute left-2.5 top-2.5 right-12 z-30 w-fit max-w-[calc(100%-3.75rem)] truncate rounded-full border border-white/20 bg-[#0A241D]/78 px-3 py-1 text-[11px] font-medium text-[#F4F7F2] backdrop-blur-md">
+        Tap map to move <span className="font-semibold text-[#FFBD54]">{selectedName}</span>
+      </div>
+
+      <div className="pointer-events-none absolute bottom-1.5 right-2 z-20 rounded-md bg-[#0A241D]/62 px-2 py-0.5 text-[9.5px] font-medium text-white/85 backdrop-blur-sm">
+        NASA Blue Marble · OpenFreeMap · © OSM · AWS
       </div>
     </div>
   );

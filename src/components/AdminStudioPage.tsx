@@ -43,7 +43,9 @@ export function AdminStudioPage() {
   }, [destinations, hydrated]);
 
   const handleChangeDestinations = useCallback((next: React.SetStateAction<Destination[]>) => {
-    setDestinations(current => normalizeOrders(typeof next === 'function' ? next(current) : next));
+    setDestinations((current) =>
+      normalizeOrders(typeof next === 'function' ? next(current) : next)
+    );
   }, []);
 
   const handleResetToStarter = useCallback(() => {
@@ -52,7 +54,7 @@ export function AdminStudioPage() {
   }, []);
 
   return (
-    <div className="min-h-[100dvh] w-full bg-[#24180F]">
+    <div className="min-h-[100dvh] w-full bg-[#F5F8F3] text-[#10261F]">
       <StudioPanel
         saveFailed={saveFailed}
         destinations={destinations}
