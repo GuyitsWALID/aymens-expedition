@@ -1,4 +1,4 @@
-import type { Feature, FeatureCollection, LineString, Point, Polygon } from 'geojson';
+import type { Feature, FeatureCollection, LineString, Point } from 'geojson';
 import type { Destination } from '../types/atlas';
 
 /** Default Ethiopia center & bounding viewport for MapLibre GL */
@@ -43,84 +43,6 @@ export function getDestinationLatLon(dest: Partial<Destination>): { lat: number;
   return ETHIOPIA_GPS_LANDMARKS.addisAbaba;
 }
 
-/**
- * Approximate WGS84 GeoJSON polygon of Ethiopia's national territory
- * (clockwise from NW Humera/Tekeze corner) used to give Ethiopia its warm
- * golden-ochre highlight wash in MapLibre GL.
- */
-export const ETHIOPIA_TERRITORY_GEOJSON: Feature<Polygon> = {
-  type: 'Feature',
-  properties: { name: 'Ethiopia' },
-  geometry: {
-    type: 'Polygon',
-    coordinates: [
-      [
-        [36.56, 14.25],
-        [36.96, 14.38],
-        [37.45, 14.62],
-        [37.92, 14.89],
-        [38.58, 14.68],
-        [39.04, 14.54],
-        [39.46, 14.56],
-        [39.88, 14.45],
-        [40.38, 14.34],
-        [40.82, 13.94],
-        [41.24, 13.48],
-        [41.72, 12.96],
-        [42.35, 12.46],
-        [42.06, 12.18],
-        [41.76, 11.78],
-        [41.88, 11.34],
-        [42.36, 11.01],
-        [42.96, 10.98],
-        [43.18, 10.45],
-        [43.42, 9.72],
-        [44.0, 9.0],
-        [45.35, 8.66],
-        [46.65, 8.33],
-        [47.99, 8.0],
-        [47.18, 7.24],
-        [46.32, 6.48],
-        [45.62, 5.72],
-        [44.96, 5.02],
-        [43.82, 4.58],
-        [42.94, 4.35],
-        [42.08, 4.18],
-        [41.86, 3.92],
-        [41.35, 3.98],
-        [40.76, 4.12],
-        [39.92, 3.78],
-        [39.06, 3.52],
-        [38.28, 3.72],
-        [37.55, 4.04],
-        [36.85, 4.38],
-        [36.12, 4.46],
-        [35.88, 4.68],
-        [35.42, 5.35],
-        [35.02, 6.02],
-        [34.48, 6.68],
-        [34.18, 7.32],
-        [33.48, 7.82],
-        [33.0, 7.96],
-        [33.24, 8.38],
-        [33.85, 8.55],
-        [34.08, 9.18],
-        [34.14, 9.82],
-        [34.34, 10.58],
-        [34.98, 11.24],
-        [35.46, 11.88],
-        [35.92, 12.64],
-        [36.28, 13.45],
-        [36.56, 14.25],
-      ],
-    ],
-  },
-};
-
-/**
- * Vintage 1936-inspired regional expedition callouts anchored to real Ethiopian GPS locations
- * and rendered natively inside WebGL MapLibre GL so they never clip or blur at any zoom level.
- */
 export const EXPEDITION_REGION_LABELS_GEOJSON: FeatureCollection<Point> = {
   type: 'FeatureCollection',
   features: [
@@ -229,45 +151,7 @@ export function buildExpeditionTrailGeoJson(
   };
 }
 
-/**
- * Generates delicate 2-degree antique cartographic survey graticule lines across East Africa
- * so panning & zooming always feels like an authentic 1936 topographic expedition chart.
- */
-export function buildGraticuleGeoJson(): FeatureCollection<LineString> {
-  const features: Array<Feature<LineString>> = [];
-  for (let lon = 24; lon <= 56; lon += 2) {
-    features.push({
-      type: 'Feature',
-      properties: { kind: 'lon', value: lon },
-      geometry: {
-        type: 'LineString',
-        coordinates: [
-          [lon, -4],
-          [lon, 24],
-        ],
-      },
-    });
-  }
-  for (let lat = -4; lat <= 24; lat += 2) {
-    features.push({
-      type: 'Feature',
-      properties: { kind: 'lat', value: lat },
-      geometry: {
-        type: 'LineString',
-        coordinates: [
-          [24, lat],
-          [56, lat],
-        ],
-      },
-    });
-  }
-  return { type: 'FeatureCollection', features };
-}
-
-/**
- * Generates WebGL native cartographic labels for Aymen's pinned destinations
- * so stop names render crisp in sepia ink right beneath each 3D pushpin without overlapping.
- */
+// Offset nearby stops to keep names clear of adjacent markers.
 export function buildStopLabelsGeoJson(destinations: Destination[]): FeatureCollection<Point> {
   return {
     type: 'FeatureCollection',
@@ -277,9 +161,10 @@ export function buildStopLabelsGeoJson(destinations: Destination[]): FeatureColl
         type: 'Feature',
         properties: {
           id: dest.id,
-          name: dest.shortName.toUpperCase(),
-          plate: dest.pinIcon === 'castle' ? 'castle' : dest.pinIcon === 'landmark' ? 'church'
-            : dest.id === 'harar-jugol-night' ? 'gate' : dest.pinIcon === 'waves' ? 'lake' : '',
+          name: dest.shortName,
+          position: dest.id === 'gondar-fasil-ghebbi' ? 'west'
+            : dest.id === 'bahir-dar-lake-tana' ? 'southwest'
+            : dest.id === 'lalibela-rock-churches' ? 'southeast' : 'south',
           elevation: dest.elevation,
           order: dest.order,
         },

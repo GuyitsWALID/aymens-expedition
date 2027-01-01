@@ -8,7 +8,7 @@ interface VintageCompassRoseProps {
 }
 
 /**
- * Hand-crafted 1936 antique brass & sepia-ink 8-point Compass Rose.
+ * Modern minimalist north compass button inspired by natural Ethiopian highland tones.
  * Rotates live with the WebGL map's compass bearing; click to reset North.
  */
 export function VintageCompassRose({ bearing, onResetNorth }: VintageCompassRoseProps) {
@@ -17,99 +17,62 @@ export function VintageCompassRose({ bearing, onResetNorth }: VintageCompassRose
       type="button"
       onClick={onResetNorth}
       title="Click to reset North & horizon"
-      aria-label="Compass rose — click to reset North"
-      className="group pointer-events-auto relative flex h-[92px] w-[92px] cursor-pointer items-center justify-center rounded-full transition-transform duration-300 hover:scale-105 focus:outline-none"
+      aria-label="Compass — click to reset North"
+      className="group pointer-events-auto relative flex h-[52px] w-[52px] cursor-pointer items-center justify-center rounded-full border border-[#1B4332]/15 bg-[#FAF9F5]/95 shadow-[0_4px_14px_rgba(16,42,32,0.14),0_1px_3px_rgba(16,42,32,0.08)] backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-[#FDFCF9] hover:shadow-[0_6px_18px_rgba(16,42,32,0.18),0_2px_4px_rgba(16,42,32,0.1)] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4332]/50 focus-visible:ring-offset-2"
     >
       <svg
-        viewBox="0 0 120 120"
-        className="h-full w-full drop-shadow-[0_3px_8px_rgba(44,24,8,0.22)]"
+        viewBox="0 0 52 52"
+        className="h-full w-full"
         style={{
           transform: `rotate(${-bearing}deg)`,
           transition: 'transform 120ms linear',
         }}
       >
-        {/* Outer fine graduated rings */}
-        <circle
-          cx="60"
-          cy="60"
-          r="38"
-          fill="rgba(244, 232, 206, 0.56)"
-          stroke="#4E341B"
-          strokeWidth="1.2"
+        {/* Subtle compass dial ring with clean top break for N */}
+        <path
+          d="M 33.3 7.92 A 19.5 19.5 0 1 1 18.7 7.92"
+          fill="none"
+          stroke="#1B4332"
+          strokeOpacity="0.16"
+          strokeWidth="1"
+          strokeLinecap="round"
         />
-        <circle cx="60" cy="60" r="34" fill="none" stroke="#6E4C2A" strokeWidth="0.7" strokeDasharray="2 3" />
-        <circle cx="60" cy="60" r="24" fill="none" stroke="#4E341B" strokeWidth="0.6" opacity="0.55" />
 
-        {/* Ordinal diagonal spikes (NE, SE, SW, NW) */}
-        {[45, 135, 225, 315].map((deg) => (
-          <g key={deg} transform={`rotate(${deg} 60 60)`}>
-            <polygon points="60,26 65,60 60,60" fill="#B58E58" stroke="#4A3018" strokeWidth="0.6" />
-            <polygon points="60,26 55,60 60,60" fill="#EFE0BE" stroke="#4A3018" strokeWidth="0.6" />
-          </g>
-        ))}
+        {/* Minimal cardinal ticks (E, S, W) */}
+        <line x1="43.8" y1="26" x2="46.2" y2="26" stroke="#1B4332" strokeOpacity="0.35" strokeWidth="1.15" strokeLinecap="round" />
+        <line x1="26" y1="43.8" x2="26" y2="46.2" stroke="#1B4332" strokeOpacity="0.35" strokeWidth="1.15" strokeLinecap="round" />
+        <line x1="5.8" y1="26" x2="8.2" y2="26" stroke="#1B4332" strokeOpacity="0.35" strokeWidth="1.15" strokeLinecap="round" />
 
-        {/* Cardinal main points (N, E, S, W) — North tinted crimson-ochre */}
-        {[
-          { deg: 0, dark: '#8F2117', light: '#F2C98A' },
-          { deg: 90, dark: '#54381E', light: '#F4E5C4' },
-          { deg: 180, dark: '#54381E', light: '#F4E5C4' },
-          { deg: 270, dark: '#54381E', light: '#F4E5C4' },
-        ].map(({ deg, dark, light }) => (
-          <g key={deg} transform={`rotate(${deg} 60 60)`}>
-            <polygon points="60,16 66.5,60 60,60" fill={dark} stroke="#36200E" strokeWidth="0.7" />
-            <polygon points="60,16 53.5,60 60,60" fill={light} stroke="#36200E" strokeWidth="0.7" />
-          </g>
-        ))}
+        {/* Subtle ordinal reference dots */}
+        <circle cx="39.8" cy="12.2" r="0.75" fill="#1B4332" fillOpacity="0.24" />
+        <circle cx="39.8" cy="39.8" r="0.75" fill="#1B4332" fillOpacity="0.24" />
+        <circle cx="12.2" cy="39.8" r="0.75" fill="#1B4332" fillOpacity="0.24" />
+        <circle cx="12.2" cy="12.2" r="0.75" fill="#1B4332" fillOpacity="0.24" />
 
-        {/* Center antique brass boss */}
-        <circle cx="60" cy="60" r="5.2" fill="#D5A14B" stroke="#36200E" strokeWidth="1" />
-        <circle cx="60" cy="60" r="2.1" fill="#36200E" />
-
-        {/* Cardinal letters */}
+        {/* Sharp, clear North label */}
         <text
-          x="60"
-          y="11.5"
+          x="26"
+          y="10.4"
           textAnchor="middle"
-          fontSize="12"
+          fontSize="8.5"
           fontWeight="700"
-          fontFamily="Georgia, serif"
-          fill="#7D1C14"
+          fontFamily="var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+          fill="#153829"
         >
           N
         </text>
-        <text
-          x="60"
-          y="116"
-          textAnchor="middle"
-          fontSize="11"
-          fontWeight="700"
-          fontFamily="Georgia, serif"
-          fill="#3E2712"
-        >
-          S
-        </text>
-        <text
-          x="111"
-          y="64"
-          textAnchor="middle"
-          fontSize="11"
-          fontWeight="700"
-          fontFamily="Georgia, serif"
-          fill="#3E2712"
-        >
-          E
-        </text>
-        <text
-          x="9.5"
-          y="64"
-          textAnchor="middle"
-          fontSize="11"
-          fontWeight="700"
-          fontFamily="Georgia, serif"
-          fill="#3E2712"
-        >
-          W
-        </text>
+
+        {/* North needle — coral red with subtle two-tone facet */}
+        <polygon points="26,13.5 22.4,26 26,26" fill="#EA5A47" />
+        <polygon points="26,13.5 29.6,26 26,26" fill="#CE4232" />
+
+        {/* South needle — dark forest green with subtle two-tone facet */}
+        <polygon points="26,38.5 22.4,26 26,26" fill="#255943" />
+        <polygon points="26,38.5 29.6,26 26,26" fill="#153829" />
+
+        {/* Clean center pivot */}
+        <circle cx="26" cy="26" r="2.2" fill="#FAF9F5" />
+        <circle cx="26" cy="26" r="1.1" fill="#153829" />
       </svg>
     </button>
   );

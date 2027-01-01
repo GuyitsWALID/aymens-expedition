@@ -6,10 +6,11 @@ import type { GeoJSONSource, Map as MapLibreMap, MapMouseEvent } from 'maplibre-
 import type { Destination } from '../types/atlas';
 import {
   buildExpeditionTrailGeoJson,
+  buildStopLabelsGeoJson,
   ETHIOPIA_DEFAULT_CENTER,
   getDestinationLatLon,
 } from '../data/ethiopiaGeo';
-import { buildVintageExpeditionMapStyle } from '../data/vintageMapStyle';
+import { buildNaturalMapStyle } from '../data/naturalMapStyle';
 import { Pushpin3D } from './Pushpin3D';
 
 interface AdminMapPickerProps {
@@ -57,12 +58,12 @@ export function AdminMapPicker({
 
     const map = new maplibregl.Map({
       container,
-      style: buildVintageExpeditionMapStyle(destRef.current, -1),
+      style: buildNaturalMapStyle(destRef.current, -1),
       center: ETHIOPIA_DEFAULT_CENTER,
       zoom: 4.9,
       minZoom: 3.5,
       maxZoom: 16,
-      attributionControl: false,
+      attributionControl: { compact: true },
       canvasContextAttributes: {
         antialias: true,
         preserveDrawingBuffer: true,
@@ -71,7 +72,13 @@ export function AdminMapPicker({
 
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     mapRef.current = map;
+    syncPins();
+    setReady(true);
 
+    map.on('style.load', () => {
+      setReady(true);
+      syncPins();
+    });
     map.on('load', () => {
       setReady(true);
       syncPins();
@@ -98,11 +105,13 @@ export function AdminMapPicker({
     if (src) {
       src.setData(buildExpeditionTrailGeoJson(destinations, -1));
     }
+    const stops = map.getSource('expedition-stops') as GeoJSONSource | undefined;
+    stops?.setData(buildStopLabelsGeoJson(destinations));
     syncPins();
   }, [destinations, ready, syncPins]);
 
   return (
-    <div className="relative mt-2 aspect-[16/10] w-full cursor-crosshair overflow-hidden rounded-[2px] border border-[#5A3E24]/40 bg-[#EAE0C8] shadow-inner">
+    <div className="relative mt-2 aspect-[16/10] w-full cursor-crosshair overflow-hidden rounded-xl border border-[#103b32]/25 bg-[#244739] shadow-inner">
       <div ref={containerRef} className="h-full w-full" />
 
       {/* Live projected 3D pushpins */}
@@ -134,7 +143,7 @@ export function AdminMapPicker({
         })}
       </div>
 
-      <div className="pointer-events-none absolute bottom-2 left-2 z-30 border border-[#5A3E24]/45 bg-[#22150B]/88 px-2.5 py-1 font-mono text-[9.5px] text-[#FAF0DC]">
+      <div className="pointer-events-none absolute bottom-2 left-2 right-10 z-30 w-fit border border-[#5A3E24]/45 bg-[#22150B]/88 px-2.5 py-1 font-mono text-[9.5px] text-[#FAF0DC]">
         Scroll to zoom · Click anywhere to pin &ldquo;{selectedName}&rdquo;
       </div>
     </div>

@@ -55,15 +55,15 @@ export function PinFlight({ origin, children }: { origin: PinOrigin | null; chil
       ctx.save();
       ctx.translate(x, y);
 
-      // Looking down a rotating brass sight. The exit opens as the near rim passes the camera.
+      // Looking down a rotating natural-jade and deep-teal aperture. The exit opens as the near rim passes the camera.
       const shade = ctx.createRadialGradient(0, 0, inner, 0, 0, outer + 1);
-      shade.addColorStop(0, '#ffedb6');
-      shade.addColorStop(0.025, '#bd7237');
-      shade.addColorStop(0.12, '#552b16');
-      shade.addColorStop(0.32, '#20100c');
-      shade.addColorStop(0.68, '#331807ee');
-      shade.addColorStop(0.86, '#a6622688');
-      shade.addColorStop(1, '#d9903600');
+      shade.addColorStop(0, '#faf6e8');
+      shade.addColorStop(0.025, '#2ea880');
+      shade.addColorStop(0.12, '#0f5c54');
+      shade.addColorStop(0.32, '#072426');
+      shade.addColorStop(0.68, '#0d3b38ee');
+      shade.addColorStop(0.86, '#2b947288');
+      shade.addColorStop(1, '#49bf9500');
       ctx.fillStyle = shade;
       ctx.beginPath();
       ctx.arc(0, 0, outer, 0, Math.PI * 2);
@@ -77,7 +77,7 @@ export function PinFlight({ origin, children }: { origin: PinOrigin | null; chil
       for (let i = 0; i < 18; i++) {
         const depth = (i / 18 + 2 - t * 1.26) % 1;
         const r = inner + (outer - inner) * (1 - depth) / (1 + depth * 8);
-        ctx.strokeStyle = i % 3 ? '#f3bf7244' : '#ffdb92aa';
+        ctx.strokeStyle = i % 3 ? '#4ad0a144' : '#f6d97caa';
         ctx.lineWidth = 0.7 + 2.5 * (1 - depth);
         ctx.setLineDash(i % 3 ? [] : [1.5, 4 + r * 0.019]);
         ctx.beginPath();
@@ -90,7 +90,7 @@ export function PinFlight({ origin, children }: { origin: PinOrigin | null; chil
         const length = (outer - inner) * phase ** 3;
         const r = inner + length;
         ctx.rotate(2.39996);
-        ctx.strokeStyle = i % 5 ? '#ffc56b66' : '#ffedbac9';
+        ctx.strokeStyle = i % 5 ? '#f5d27366' : '#fbf7e8c9';
         ctx.lineWidth = 0.6 + phase * 1.9;
         ctx.beginPath();
         ctx.moveTo(r, 0);

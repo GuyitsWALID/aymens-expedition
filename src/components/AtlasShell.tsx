@@ -119,7 +119,7 @@ export function AtlasShell() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-[100dvh] w-full overflow-hidden bg-[#DFCAA4]">
+      <div className="relative min-h-[100dvh] w-full overflow-hidden bg-[#244739]">
         {!openDestination && (
           <FloatingHud
             activeView={activeView}

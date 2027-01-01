@@ -54,10 +54,10 @@ export const metadata: Metadata = {
     siteName: "Aymen's Expedition",
     images: [
       {
-        url: '/images/ethiopia-expedition-map.webp',
-        width: 1920,
-        height: 1080,
-        alt: "Aymen's Expedition — Interactive Vintage Field Atlas of Ethiopia",
+        url: '/images/dallol-hero.jpg',
+        width: 1200,
+        height: 675,
+        alt: "Aymen's Expedition — Natural-Color Interactive Atlas of Ethiopia",
       },
     ],
   },
@@ -65,8 +65,11 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: "Aymen's Expedition — Field Atlas of Ethiopia",
     description:
-      'Interactive vintage expedition atlas across Ethiopia — Addis Ababa, Bahir Dar, Gondar, Lalibela, Dallol & Harar.',
-    images: ['/images/ethiopia-expedition-map.webp'],
+      'Interactive natural-color 3D atlas across Ethiopia — Addis Ababa, Bahir Dar, Gondar, Lalibela, Dallol & Harar.',
+    images: ['/images/dallol-hero.jpg'],
+  },
+  icons: {
+    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23103b32'/%3E%3Ccircle cx='40' cy='18' r='8' fill='%23ffbd54'/%3E%3Cpath fill='%2391d9b0' d='M8 46 23 24l9 12 8-9 16 19Z'/%3E%3C/svg%3E",
   },
 };
 
@@ -74,7 +77,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#DFCAA4',
+  themeColor: '#103b32',
 };
 
 export default function RootLayout({
@@ -87,7 +90,7 @@ export default function RootLayout({
       lang="en"
       className={`${fraunces.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="bg-[#DFCAA4] text-[#26190F] antialiased selection:bg-[#9E2219] selection:text-[#FAF2E1]">
+      <body className="bg-[#244739] text-[#10261f] antialiased selection:bg-[#103b32] selection:text-[#f9fbf5]">
         {children}
       </body>
     </html>

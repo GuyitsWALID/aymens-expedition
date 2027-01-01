@@ -48,20 +48,18 @@ export function StoriesOverlay({
       transition={{ duration: 0.3 }}
       className="archival-sheet fixed inset-0 z-40 flex flex-col overflow-hidden"
     >
-      <div className="pointer-events-none absolute inset-0 bg-[#EFE1C6]/35" />
-
       <div className="editorial-scroll relative z-10 flex-1 overflow-y-auto px-5 pt-24 pb-20 md:px-10 md:pt-28">
         <div className="mx-auto max-w-6xl">
           {/* Editorial Header */}
-          <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[#5E4934]/16 pb-8">
+          <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[#103b32]/14 pb-8">
             <div>
-              <span className="font-carto text-[11px] font-bold uppercase tracking-[0.22em] text-[#9E2219]">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#1e6b4d]">
                 Field Journal Archive · Ethiopia
               </span>
-              <h1 className="mt-2 font-carto text-3xl font-bold tracking-[0.04em] text-[#22150B] md:text-5xl">
+              <h1 className="mt-2 font-editorial text-3xl font-semibold tracking-tight text-[#103b32] md:text-5xl">
                 Every Road Leaves a Dispatch
               </h1>
-              <p className="mt-3 max-w-2xl text-[15.5px] leading-relaxed text-[#5C4A3A]">
+              <p className="mt-3 max-w-2xl text-[15.5px] leading-relaxed text-[#3b574f]">
                 Unboxed field notes, photographs, and video dispatches from Aymen&apos;s trail across
                 Ethiopia. Select any chapter to step into its full atmospheric story.
               </p>
@@ -70,7 +68,7 @@ export function StoriesOverlay({
             <button
               type="button"
               onClick={onClose}
-              className="map-whisper-bar inline-flex cursor-pointer items-center gap-2 rounded-[3px] px-4 py-2 font-carto text-[15px] font-semibold text-[#22150B] transition-colors hover:bg-[#22150B] hover:text-[#F6E9CE]"
+              className="map-whisper-bar inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-[14px] font-semibold text-[#103b32] transition-colors hover:bg-[#103b32] hover:text-white"
             >
               <X className="h-4 w-4" />
               Back to Map
@@ -92,12 +90,12 @@ export function StoriesOverlay({
                   onClick={() => setSelectedPillar(pillar)}
                   className={`inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 font-mono text-[10.5px] uppercase tracking-[0.14em] transition-all ${
                     isSelected
-                      ? 'border-[#241C16] bg-[#241C16] text-[#FAF5EC]'
-                      : 'border-[#5E4934]/18 bg-[#FAF5EC]/75 text-[#5D4937] hover:border-[#B84524]/45'
+                      ? 'border-[#103b32] bg-[#103b32] text-[#f9fbf5]'
+                      : 'border-[#103b32]/15 bg-white/80 text-[#3b574f] hover:border-[#103b32]/40'
                   }`}
                 >
                   <span>{pillar}</span>
-                  <span className={isSelected ? 'text-[#E5A03B]' : 'text-[#967C62]'}>
+                  <span className={isSelected ? 'text-[#ffbd54]' : 'text-[#5b7a70]'}>
                     {count}
                   </span>
                 </button>

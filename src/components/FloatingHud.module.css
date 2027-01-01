@@ -1,0 +1,127 @@
+.header {
+  position: fixed;
+  z-index: 40;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: max(env(safe-area-inset-top), 8px) 10px 0;
+  pointer-events: none;
+}
+
+.brand,
+.navigation {
+  pointer-events: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  gap: 0.32em;
+  cursor: pointer;
+  color: #ffffff;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: clamp(20px, 5.4vw, 24px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  filter: drop-shadow(0 1px 3px rgb(6 26 19 / 72%)) drop-shadow(0 3px 12px rgb(6 26 19 / 45%));
+}
+
+.brand svg {
+  width: 1.5em;
+  height: auto;
+}
+
+.brand em {
+  font-weight: 500;
+}
+
+/* Sheer translucent frosted forest-glass navigation bar — lets Ethiopia's landscape breathe underneath */
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(10, 34, 27, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  box-shadow: 0 6px 22px rgba(5, 22, 16, 0.22);
+}
+
+.item {
+  position: relative;
+  isolation: isolate;
+  min-height: 34px;
+  padding-inline: clamp(10px, 3vw, 15px);
+  border-radius: 999px;
+  font: 600 clamp(12.5px, 3.4vw, 14px)/1.2 var(--font-jakarta), sans-serif;
+  letter-spacing: 0.01em;
+  color: rgba(248, 251, 246, 0.9);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.item:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.item[aria-current] {
+  color: #103b32;
+}
+
+.selection {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: rgba(249, 251, 245, 0.9);
+  box-shadow: 0 2px 8px rgba(6, 26, 19, 0.18);
+}
+
+.highlight {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffbd54;
+  box-shadow: 0 0 0 1px rgba(16, 59, 50, 0.65);
+}
+
+.header button:focus-visible {
+  outline: 2px solid #ffbd54;
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .header {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: max(env(safe-area-inset-top), 20px) clamp(20px, 2.4vw, 32px) 0;
+  }
+
+  .brand {
+    min-height: 42px;
+    font-size: clamp(25px, 2.5vw, 32px);
+  }
+
+  .navigation {
+    padding: 4px;
+    gap: 3px;
+  }
+
+  .item {
+    min-height: 38px;
+    padding-inline: clamp(13px, 1.3vw, 19px);
+    font-size: 14px;
+  }
+}

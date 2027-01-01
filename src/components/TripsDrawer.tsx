@@ -10,7 +10,6 @@ import {
   MapPin,
   MessageCircle,
   Send,
-  Sparkles,
   User,
   Users,
   X,
@@ -87,7 +86,7 @@ export function TripsDrawer({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-40 flex justify-end bg-[#18120D]/35 backdrop-blur-[3px]"
+      className="fixed inset-0 z-40 flex justify-end bg-[#0E2821]/35 backdrop-blur-[3px]"
       onClick={onClose}
     >
       <motion.aside
@@ -96,16 +95,15 @@ export function TripsDrawer({
         exit={{ x: '100%' }}
         transition={{ type: 'spring', stiffness: 260, damping: 28 }}
         onClick={(e) => e.stopPropagation()}
-        className="editorial-scroll relative flex h-full w-full max-w-[560px] flex-col overflow-y-auto border-l border-[#E5A03B]/20 bg-[#171310]/96 text-[#F5EFE5] shadow-[-24px_0_64px_rgba(0,0,0,0.45)] backdrop-blur-2xl"
+        className="archival-sheet editorial-scroll relative flex h-full w-full max-w-[560px] flex-col overflow-y-auto border-l border-[#103B32]/15 text-[#103B32] shadow-[-24px_0_64px_rgba(8,29,24,0.28)]"
       >
         {/* Sticky Drawer Header */}
-        <div className="sticky top-0 z-20 flex items-center justify-between border-b border-white/10 bg-[#171310]/90 px-6 py-5 backdrop-blur-xl">
+        <div className="sticky top-0 z-20 flex items-center justify-between border-b border-[#103B32]/12 bg-[#F4F7F2]/95 px-6 py-5 backdrop-blur-xl">
           <div>
-            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#E5A03B]">
-              <Sparkles className="h-3.5 w-3.5" />
-              Ethiopian Adventure — Tour &amp; Travel
+            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#2F6D56]">
+              Ethiopian Adventure · Tour &amp; Travel
             </span>
-            <h2 className="mt-1 font-editorial text-2xl font-medium text-[#FAF4EA]">
+            <h2 className="mt-1 font-display text-2xl font-medium tracking-tight text-[#103B32]">
               Travel Ethiopia With Aymen
             </h2>
           </div>
@@ -114,42 +112,42 @@ export function TripsDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close Next Trips drawer"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#FAF4EA] transition-colors hover:bg-white/15"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#103B32]/18 bg-white/80 text-[#103B32] transition-colors hover:bg-[#103B32] hover:text-[#F4F7F2]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="space-y-8 p-6 pb-12">
-          {/* Guide-first Non-Salesy Intro + Map Beacon Control */}
-          <div className="rounded-2xl border border-[#E5A03B]/25 bg-gradient-to-br from-[#251E18] to-[#1B1612] p-5">
-            <p className="text-[14.5px] leading-relaxed text-[#D8CEC0]">
+          {/* Guide-first Intro + Map Highlight Control */}
+          <div className="border-y border-[#103B32]/14 py-5">
+            <p className="text-[14.5px] leading-relaxed text-[#2D473F]">
               No rigid tourist buses or middleman agencies. Whether you want to cross Dallol’s
               sulfur flats with a crew or wander Gondar and Harar at your own rhythm,{' '}
-              <strong className="text-[#FAF4EA]">Aymen Mohammed</strong> guides private, group,
-              custom, and company trips across every destination in Ethiopia.
+              <strong className="font-semibold text-[#103B32]">Aymen Mohammed</strong> guides
+              private, group, custom, and company trips across every destination in Ethiopia.
             </p>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3.5">
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#E5A03B]">
-                ★ 5.0 Rated Local Guide · Addis Ababa Base
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-1">
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#2F6D56]">
+                5.0 Rated Local Guide · Addis Ababa Base
               </span>
               <button
                 type="button"
                 onClick={onToggleHighlightTours}
-                className={`cursor-pointer rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${
+                className={`cursor-pointer rounded-full px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${
                   highlightTours
-                    ? 'bg-[#E5A03B] font-semibold text-[#17120C]'
-                    : 'border border-white/20 text-[#E5DDD0] hover:border-[#E5A03B]/60'
+                    ? 'bg-[#103B32] font-semibold text-[#F4F7F2]'
+                    : 'border border-[#103B32]/22 bg-white/75 text-[#103B32] hover:border-[#103B32]'
                 }`}
               >
-                {highlightTours ? 'Map Tour Pins Glowing' : 'Glow Tour Pins on Map'}
+                {highlightTours ? 'Tour Pins Highlighted' : 'Highlight Tour Pins'}
               </button>
             </div>
           </div>
 
           {/* 4 Verified Trip Formats */}
           <div>
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#A89A8A]">
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#4C665E]">
               4 Ways to Travel Together
             </p>
             <div className="mt-3 grid grid-cols-2 gap-2">
@@ -161,15 +159,15 @@ export function TripsDrawer({
                     key={fmt.id}
                     type="button"
                     onClick={() => setSelectedFormat(fmt.id)}
-                    className={`flex cursor-pointer items-center gap-2.5 rounded-2xl border p-3.5 text-left transition-all ${
+                    className={`flex cursor-pointer items-center gap-2.5 rounded-lg border p-3.5 text-left transition-colors ${
                       isSelected
-                        ? 'border-[#E5A03B] bg-[#E5A03B]/14 text-[#FAF4EA]'
-                        : 'border-white/10 bg-white/[0.03] text-[#C5B9AA] hover:border-white/25'
+                        ? 'border-[#103B32] bg-[#103B32] text-[#F4F7F2]'
+                        : 'border-[#103B32]/14 bg-white/70 text-[#264139] hover:border-[#103B32]/35'
                     }`}
                   >
                     <Icon
                       className={`h-4 w-4 shrink-0 ${
-                        isSelected ? 'text-[#E5A03B]' : 'text-[#8F8171]'
+                        isSelected ? 'text-[#E4B858]' : 'text-[#2F6D56]'
                       }`}
                     />
                     <span className="text-[13px] font-semibold">{fmt.title}</span>
@@ -179,26 +177,26 @@ export function TripsDrawer({
             </div>
 
             {/* Active Format Details */}
-            <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-              <p className="font-editorial text-lg italic text-[#E5A03B]">
+            <div className="mt-3 rounded-lg border border-[#103B32]/12 bg-white/75 p-5">
+              <p className="font-display text-lg italic text-[#1B5343]">
                 &ldquo;{activeFormat.tagline}&rdquo;
               </p>
-              <p className="mt-2 text-[14px] leading-relaxed text-[#D5CBBF]">
+              <p className="mt-2 text-[14px] leading-relaxed text-[#2D473F]">
                 {activeFormat.description}
               </p>
-              <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#9E9080]">
-                Ideal for: <span className="text-[#EFE7DC]">{activeFormat.idealFor}</span>
+              <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#536D65]">
+                Ideal for: <span className="font-semibold text-[#103B32]">{activeFormat.idealFor}</span>
               </p>
-              <div className="mt-4 space-y-1.5 border-t border-white/10 pt-3">
-                <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#9E9080]">
+              <div className="mt-4 space-y-1.5 border-t border-[#103B32]/10 pt-3">
+                <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#536D65]">
                   Sample Customizable Routes (Dates &amp; Quotes Tailored Directly With Aymen)
                 </p>
                 {activeFormat.sampleRoutes.map((route) => (
                   <div
                     key={route}
-                    className="flex items-start gap-2 text-[13px] text-[#E6DDD0]"
+                    className="flex items-start gap-2 text-[13px] text-[#223A33]"
                   >
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#E5A03B]" />
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2F6D56]" />
                     <span>{route}</span>
                   </div>
                 ))}
@@ -209,24 +207,22 @@ export function TripsDrawer({
           {/* Atlas Tour Stops (Click to open story or include in inquiry) */}
           <div>
             <div className="flex items-center justify-between">
-              <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#A89A8A]">
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#4C665E]">
                 Pick Stops for Your Inquiry
               </p>
-              <span className="font-mono text-[10px] text-[#E5A03B]">
+              <span className="font-mono text-[10px] font-semibold text-[#1B5343]">
                 {pickedStopIds.length} selected
               </span>
             </div>
 
-            <div className="mt-3 space-y-2">
+            <div className="mt-3 divide-y divide-[#103B32]/10 border-y border-[#103B32]/12">
               {tourDestinations.map((dest) => {
                 const isPicked = pickedStopIds.includes(dest.id);
                 return (
                   <div
                     key={dest.id}
-                    className={`flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 transition-colors ${
-                      isPicked
-                        ? 'border-[#E5A03B]/55 bg-[#E5A03B]/10'
-                        : 'border-white/10 bg-white/[0.025]'
+                    className={`flex items-center justify-between gap-3 px-2 py-3 transition-colors ${
+                      isPicked ? 'bg-[#103B32]/[0.05]' : ''
                     }`}
                   >
                     <button
@@ -235,19 +231,19 @@ export function TripsDrawer({
                       className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left"
                     >
                       <span
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border ${
                           isPicked
-                            ? 'border-[#E5A03B] bg-[#E5A03B] text-[#17120C]'
-                            : 'border-white/25'
+                            ? 'border-[#103B32] bg-[#103B32] text-[#F4F7F2]'
+                            : 'border-[#103B32]/30 bg-white'
                         }`}
                       >
                         {isPicked && <Check className="h-3.5 w-3.5 stroke-[3]" />}
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate text-[13.5px] font-semibold text-[#FAF4EA]">
+                        <p className="truncate text-[13.5px] font-semibold text-[#103B32]">
                           {dest.title}
                         </p>
-                        <p className="truncate font-mono text-[10px] text-[#9E9080]">
+                        <p className="truncate font-mono text-[10px] text-[#536D65]">
                           {dest.tourSuggestedDuration || 'Custom duration'} · {dest.region}
                         </p>
                       </div>
@@ -260,7 +256,7 @@ export function TripsDrawer({
                         onSelectDestination(dest);
                       }}
                       title={`Read ${dest.shortName} story`}
-                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#D7CCC0] hover:border-[#E5A03B] hover:text-[#E5A03B]"
+                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#2F6D56] transition-colors hover:text-[#103B32]"
                     >
                       Story
                       <ArrowUpRight className="h-3 w-3" />
@@ -272,27 +268,27 @@ export function TripsDrawer({
           </div>
 
           {/* Lightweight Custom WhatsApp Inquiry Builder */}
-          <div className="rounded-3xl border border-white/12 bg-white/[0.04] p-5">
+          <div className="rounded-lg border border-[#103B32]/14 bg-white/80 p-5">
             <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-[#E5A03B]" />
-              <h3 className="font-editorial text-xl font-medium text-[#FAF4EA]">
+              <MapPin className="h-4 w-4 text-[#2F6D56]" />
+              <h3 className="font-display text-xl font-medium text-[#103B32]">
                 Send Your Route Idea Directly to Aymen
               </h3>
             </div>
-            <p className="mt-1 text-[12.5px] text-[#A89A8A]">
+            <p className="mt-1 text-[12.5px] text-[#4C665E]">
               Builds a pre-filled WhatsApp message to {AYMEN_PROFILE.whatsappNumberDisplay} — no
               forms disappearing into an inbox.
             </p>
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="block">
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9E9080]">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#536D65]">
                   Group Size
                 </span>
                 <select
                   value={travelers}
                   onChange={(e) => setTravelers(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-white/15 bg-[#120E0C] px-3 py-2.5 text-[13px] text-[#FAF4EA] focus:border-[#E5A03B] focus:outline-none"
+                  className="mt-1 w-full rounded-md border border-[#103B32]/20 bg-[#F4F7F2] px-3 py-2.5 text-[13px] text-[#103B32] focus:border-[#103B32] focus:outline-none"
                 >
                   <option value="Solo traveler">Solo traveler</option>
                   <option value="2 travelers">2 travelers</option>
@@ -303,7 +299,7 @@ export function TripsDrawer({
               </label>
 
               <label className="block">
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9E9080]">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#536D65]">
                   Target Window
                 </span>
                 <input
@@ -311,13 +307,13 @@ export function TripsDrawer({
                   value={timing}
                   onChange={(e) => setTiming(e.target.value)}
                   placeholder="e.g. Nov 2026 or 7 days"
-                  className="mt-1 w-full rounded-xl border border-white/15 bg-[#120E0C] px-3 py-2.5 text-[13px] text-[#FAF4EA] placeholder:text-[#6E6256] focus:border-[#E5A03B] focus:outline-none"
+                  className="mt-1 w-full rounded-md border border-[#103B32]/20 bg-[#F4F7F2] px-3 py-2.5 text-[13px] text-[#103B32] placeholder:text-[#7A918A] focus:border-[#103B32] focus:outline-none"
                 />
               </label>
             </div>
 
             <label className="mt-3 block">
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9E9080]">
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#536D65]">
                 Anything special you want to experience? (Optional)
               </span>
               <textarea
@@ -325,7 +321,7 @@ export function TripsDrawer({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Photography focus, Simien trek, coffee culture, Erta Ale lava lake..."
-                className="mt-1 w-full resize-none rounded-xl border border-white/15 bg-[#120E0C] px-3 py-2.5 text-[13px] text-[#FAF4EA] placeholder:text-[#6E6256] focus:border-[#E5A03B] focus:outline-none"
+                className="mt-1 w-full resize-none rounded-md border border-[#103B32]/20 bg-[#F4F7F2] px-3 py-2.5 text-[13px] text-[#103B32] placeholder:text-[#7A918A] focus:border-[#103B32] focus:outline-none"
               />
             </label>
 
@@ -334,7 +330,7 @@ export function TripsDrawer({
                 href={whatsappInquiryUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 rounded-2xl bg-[#E5A03B] px-5 py-3.5 text-[13.5px] font-semibold text-[#17120C] shadow-lg transition-transform hover:scale-[1.01]"
+                className="flex items-center justify-center gap-2 rounded-md bg-[#103B32] px-5 py-3.5 text-[13.5px] font-semibold text-[#F4F7F2] transition-colors hover:bg-[#195346]"
               >
                 <MessageCircle className="h-4 w-4" />
                 Open Pre-Filled WhatsApp Chat
@@ -344,9 +340,9 @@ export function TripsDrawer({
                 href={AYMEN_PROFILE.telegramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.04] px-5 py-3 text-[13px] font-medium text-[#FAF4EA] transition-colors hover:bg-white/10"
+                className="flex items-center justify-center gap-2 rounded-md border border-[#103B32]/20 bg-white px-5 py-3 text-[13px] font-medium text-[#103B32] transition-colors hover:bg-[#103B32]/[0.05]"
               >
-                <Send className="h-4 w-4 text-[#E5A03B]" />
+                <Send className="h-4 w-4 text-[#2F6D56]" />
                 Or Message on Telegram ({AYMEN_PROFILE.telegramHandle})
               </a>
             </div>

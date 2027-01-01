@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import type { ActiveView } from '../types/atlas';
+import styles from './FloatingHud.module.css';
 
 interface FloatingHudProps {
   activeView: ActiveView;
@@ -25,48 +26,43 @@ export function FloatingHud({
   onSelectView,
 }: FloatingHudProps) {
   return (
-    <header className="atlas-header pointer-events-none fixed inset-x-0 top-0 z-40">
-      <div className="flex flex-col items-center justify-between sm:flex-row">
-        <button
-          type="button"
-          onClick={() => onSelectView('atlas')}
-          className="atlas-signature pointer-events-auto cursor-pointer"
-        >
-          <img src="/images/aymens-expedition.png" width="1024" height="201" alt="Aymen's Expedition" />
-        </button>
-        <nav aria-label="Primary atlas navigation" className="map-whisper-bar pointer-events-auto flex items-center rounded-[3px] px-1.5">
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeView === item.id;
-            const isTripsLit = item.id === 'trips' && highlightTours && !isActive;
-
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-current={isActive ? 'page' : undefined}
-                onClick={() => onSelectView(item.id)}
-                className={`relative min-h-10 cursor-pointer whitespace-nowrap px-3 text-[14px] font-bold transition-colors sm:px-3.5 md:min-h-12 md:text-[16px] ${
-                  isActive
-                    ? 'text-[#1E1007]'
-                    : isTripsLit
-                      ? 'text-[#794608] hover:text-[#663C05]'
-                      : 'text-[#4B341E] hover:text-[#1E1007]'
-                }`}
-              >
-                <span>{item.label}</span>
-
-                {isActive && (
-                  <motion.span
-                    layoutId="hud-editorial-underline"
-                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                    className="absolute inset-x-3 bottom-1 h-[3px] bg-[#9E2219]"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </nav>
-      </div>
+    <header className={styles.header}>
+      <button type="button" onClick={() => onSelectView('atlas')} className={styles.brand}>
+        <svg aria-hidden="true" viewBox="0 0 56 46" fill="none">
+          <circle cx="35" cy="12" r="9" fill="#ffbd54" />
+          <path fill="#103b32" d="M1 32 14 16l5-1 5-8 13 16 6-6 12 15-26 13Z" />
+          <path fill="currentColor" d="M1 32 14 15l5-1 5-8 13 16 6-6 12 16-12-11-7 7-12-15-5 9-3-3Z" />
+          <path fill="#91d9b0" d="M5 33q10-11 24-4-11-1-16 8Zm47 0q-7-6-16-3 6 0 10 6Z" />
+          <path fill="currentColor" d="M25 25c22 7-19 6 6 19l9-4c-28-7 10-9-15-15Z" />
+        </svg>
+        <span>Aymen’s <em>Expedition</em></span>
+      </button>
+      <nav aria-label="Primary atlas navigation" className={styles.navigation}>
+        {NAV_ITEMS.map((item) => {
+          const isActive = activeView === item.id;
+          const isTripsLit = item.id === 'trips' && highlightTours && !isActive;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              aria-current={isActive ? 'page' : undefined}
+              onClick={() => onSelectView(item.id)}
+              className={styles.item}
+            >
+              {isActive && (
+                <motion.span
+                  aria-hidden="true"
+                  layoutId="atlas-active-section"
+                  className={styles.selection}
+                  transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+                />
+              )}
+              {item.label}
+              {isTripsLit && <span className={styles.highlight} aria-hidden="true" />}
+            </button>
+          );
+        })}
+      </nav>
     </header>
   );
 }

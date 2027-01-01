@@ -42,11 +42,11 @@ export function AboutDrawer({ onClose, onOpenTrips }: AboutDrawerProps) {
         exit={{ x: '100%' }}
         transition={{ type: 'spring', stiffness: 260, damping: 28 }}
         onClick={(e) => e.stopPropagation()}
-        className="archival-sheet editorial-scroll relative flex h-full w-full max-w-[540px] flex-col overflow-y-auto border-l border-[#5A3E24]/35 text-[#22150B] shadow-[-24px_0_64px_rgba(32,21,12,0.32)]"
+        className="archival-sheet editorial-scroll relative flex h-full w-full max-w-[540px] flex-col overflow-y-auto border-l border-[#103b32]/15 text-[#10261f] shadow-[-24px_0_64px_rgba(8,30,22,0.28)]"
       >
         {/* Top Bar */}
-        <div className="sticky top-0 z-20 flex items-center justify-between border-b border-[#5A3E24]/25 bg-[#F2E4C8]/94 px-6 py-4 backdrop-blur-md">
-          <span className="inline-flex items-center gap-2 font-carto text-[11px] font-bold uppercase tracking-[0.2em] text-[#9E2219]">
+        <div className="sticky top-0 z-20 flex items-center justify-between border-b border-[#103b32]/12 bg-[#f4f7f2]/95 px-6 py-4 backdrop-blur-md">
+          <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#1e6b4d]">
             <Compass className="h-3.5 w-3.5" />
             Meet Your Guide
           </span>
@@ -54,7 +54,7 @@ export function AboutDrawer({ onClose, onOpenTrips }: AboutDrawerProps) {
             type="button"
             onClick={onClose}
             aria-label="Close About drawer"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[2px] border border-[#5A3E24]/35 bg-[#FAF2E1] text-[#22150B] transition-colors hover:bg-[#22150B] hover:text-[#FAF2E1]"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#103b32]/18 bg-white text-[#103b32] transition-colors hover:bg-[#103b32] hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
@@ -213,14 +213,14 @@ export function AboutDrawer({ onClose, onOpenTrips }: AboutDrawerProps) {
           </div>
 
           {/* Direct Action Footer */}
-          <div className="flex flex-col gap-2.5 border-t border-[#5E4934]/14 pt-6">
+          <div className="flex flex-col gap-2.5 border-t border-[#103b32]/14 pt-6">
             <a
               href={directWhatsApp}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 rounded-2xl bg-[#241C16] px-5 py-3.5 text-[13.5px] font-semibold text-[#FAF5EC] transition-colors hover:bg-[#382B21]"
+              className="flex items-center justify-center gap-2 rounded-2xl bg-[#103b32] px-5 py-3.5 text-[13.5px] font-semibold text-[#f9fbf5] transition-colors hover:bg-[#175245]"
             >
-              <MessageCircle className="h-4 w-4 text-[#E5A03B]" />
+              <MessageCircle className="h-4 w-4 text-[#ffbd54]" />
               WhatsApp Aymen ({AYMEN_PROFILE.whatsappNumberDisplay})
             </a>
 
@@ -230,7 +230,7 @@ export function AboutDrawer({ onClose, onOpenTrips }: AboutDrawerProps) {
                 onClose();
                 onOpenTrips();
               }}
-              className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#B84524]/35 bg-[#B84524]/10 px-5 py-3 text-[13px] font-semibold text-[#963618] transition-colors hover:bg-[#B84524] hover:text-white"
+              className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#103b32]/25 bg-[#103b32]/8 px-5 py-3 text-[13px] font-semibold text-[#103b32] transition-colors hover:bg-[#103b32] hover:text-white"
             >
               <span>Explore Next Trips (Ethiopian Adventure Tour)</span>
               <ArrowUpRight className="h-4 w-4" />
