@@ -17,7 +17,7 @@ const NAV_ITEMS: Array<{
   { id: 'atlas', label: 'Atlas' },
   { id: 'stories', label: 'Journal' },
   { id: 'trips', label: 'Next Trips' },
-  { id: 'about', label: 'Aymen' },
+  { id: 'about', label: 'About Me' },
 ];
 
 export function FloatingHud({
