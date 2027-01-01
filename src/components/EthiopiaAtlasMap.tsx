@@ -29,6 +29,7 @@ import {
 import { buildNaturalMapStyle } from '../data/naturalMapStyle';
 import type { PinOrigin } from './PinFlight';
 import { AtlasImage } from './AtlasImage';
+import { MadeByBadge } from './MadeByBadge';
 import { PinGalleryModal } from './PinGalleryModal';
 import { VintageCompassRose } from './VintageCompassRose';
 
@@ -611,6 +612,10 @@ export function EthiopiaAtlasMap({
           </div>
         </div>
 
+        <div className="pointer-events-none absolute bottom-3 left-4 z-30 hidden md:block">
+          <MadeByBadge variant="map" />
+        </div>
+
         <div className="pointer-events-auto absolute bottom-1 right-2 z-20 hidden rounded-md bg-[#0b2720]/55 px-2 py-0.5 text-[10px] font-medium text-white/90 backdrop-blur-sm md:block">
           <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/"
             target="_blank" rel="noopener noreferrer" className="hover:underline">NASA Blue Marble</a> ·{' '}
@@ -698,6 +703,7 @@ export function EthiopiaAtlasMap({
                     </button>
                   </div>
                 </div>
+                <MadeByBadge variant="map" className="py-1 text-[10.5px]" />
               </motion.div>
             ) : (
               <motion.section

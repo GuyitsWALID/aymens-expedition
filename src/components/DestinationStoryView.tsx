@@ -19,6 +19,7 @@ import { MOOD_THEMES } from '../data/moodThemes';
 import { AYMEN_PROFILE, buildWhatsAppLink } from '../data/starterDestinations';
 import { parseVideoUrl } from '../lib/videoParser';
 import { AtlasImage } from './AtlasImage';
+import { MadeByBadge } from './MadeByBadge';
 
 interface DestinationStoryViewProps {
   destination: Destination;
@@ -704,6 +705,12 @@ export function DestinationStoryView({
                 </span>
               </button>
             )}
+          </div>
+          <div
+            className="flex justify-center border-t px-5 py-4"
+            style={{ borderColor: theme.border }}
+          >
+            <MadeByBadge variant="editorial" />
           </div>
         </footer>
       </div>

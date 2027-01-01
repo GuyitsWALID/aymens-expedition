@@ -26,6 +26,7 @@ import {
   type AymenPortrait,
 } from '../data/starterDestinations';
 import { AtlasImage } from './AtlasImage';
+import { MadeByBadge } from './MadeByBadge';
 
 interface AboutDrawerProps {
   onClose: () => void;
@@ -431,6 +432,10 @@ export function AboutDrawer({ onClose, onOpenTrips }: AboutDrawerProps) {
               <span>Explore Next Trips (Ethiopian Adventure Tour)</span>
               <ArrowUpRight className="h-4 w-4" />
             </button>
+
+            <div className="flex justify-center pt-3">
+              <MadeByBadge variant="editorial" />
+            </div>
           </div>
         </div>
       </motion.aside>
