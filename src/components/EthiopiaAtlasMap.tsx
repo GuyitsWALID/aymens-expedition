@@ -29,6 +29,7 @@ import {
 import { buildNaturalMapStyle } from '../data/naturalMapStyle';
 import type { PinOrigin } from './PinFlight';
 import { AtlasImage } from './AtlasImage';
+import { PinGalleryModal } from './PinGalleryModal';
 import { VintageCompassRose } from './VintageCompassRose';
 
 interface EthiopiaAtlasMapProps {
@@ -98,6 +99,8 @@ export function EthiopiaAtlasMap({
   const [cursorCoords, setCursorCoords] = useState<string>('9.03°N, 38.75°E');
   const [isDesktop, setIsDesktop] = useState(true);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [mobileGalleryDest, setMobileGalleryDest] = useState<Destination | null>(null);
+  const [pressingPinId, setPressingPinId] = useState<string | null>(null);
   const [activeCardPos, setActiveCardPos] = useState<ProjectedPin | null>(null);
   const [viewportSize, setViewportSize] = useState({ w: 1280, h: 800 });
 
@@ -105,6 +108,9 @@ export function EthiopiaAtlasMap({
   const cardRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const hoverCloseTimerRef = useRef<number | null>(null);
   const activePreviewIdRef = useRef<string | null>(null);
+  const longPressTimerRef = useRef<number | null>(null);
+  const longPressStartRef = useRef<{ x: number; y: number } | null>(null);
+  const longPressTriggeredRef = useRef(false);
 
   const openHoverCard = (id: string) => {
     if (hoverCloseTimerRef.current) {
@@ -121,12 +127,55 @@ export function EthiopiaAtlasMap({
     }
     hoverCloseTimerRef.current = window.setTimeout(() => {
       setHoveredId((prev) => (prev === id ? null : prev));
-    }, 180);
+    }, 300);
+  };
+
+  const clearLongPress = useCallback(() => {
+    if (longPressTimerRef.current) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    longPressStartRef.current = null;
+    setPressingPinId(null);
+  }, []);
+
+  const handlePinPointerDown = (
+    e: React.PointerEvent<HTMLButtonElement>,
+    dest: Destination
+  ) => {
+    // Long-press gallery modal is for phone / touch viewports
+    if (isDesktop && e.pointerType === 'mouse') return;
+    clearLongPress();
+    longPressTriggeredRef.current = false;
+    longPressStartRef.current = { x: e.clientX, y: e.clientY };
+    setPressingPinId(dest.id);
+
+    longPressTimerRef.current = window.setTimeout(() => {
+      longPressTriggeredRef.current = true;
+      longPressTimerRef.current = null;
+      longPressStartRef.current = null;
+      setPressingPinId(null);
+      setIsAutoTouring(false);
+      setMobileDrawerOpen(false);
+      setMobileActiveId(dest.id);
+      setMobileGalleryDest(dest);
+    }, 360);
+  };
+
+  const handlePinPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const start = longPressStartRef.current;
+    if (!start) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (dx * dx + dy * dy > 100) {
+      clearLongPress();
+    }
   };
 
   useEffect(() => {
     return () => {
       if (hoverCloseTimerRef.current) window.clearTimeout(hoverCloseTimerRef.current);
+      if (longPressTimerRef.current) window.clearTimeout(longPressTimerRef.current);
     };
   }, []);
 
@@ -149,6 +198,7 @@ export function EthiopiaAtlasMap({
   useEffect(() => {
     if (isOverlayOpen || zoomingDestination) {
       setIsAutoTouring(false);
+      setMobileGalleryDest(null);
     }
   }, [isOverlayOpen, zoomingDestination]);
 
@@ -191,8 +241,9 @@ export function EthiopiaAtlasMap({
       el.style.pointerEvents = inBounds ? 'auto' : 'none';
 
       if (activePreviewIdRef.current === dest.id && hoverCardElemRef.current) {
-        hoverCardElemRef.current.style.left = `${pt.x.toFixed(1)}px`;
-        hoverCardElemRef.current.style.top = `${pt.y.toFixed(1)}px`;
+        const pos = clampDesktopPopover(pt.x, pt.y, cw, ch);
+        hoverCardElemRef.current.style.left = `${pos.left.toFixed(1)}px`;
+        hoverCardElemRef.current.style.top = `${pos.top.toFixed(1)}px`;
       }
     }
   }, []);
@@ -383,9 +434,11 @@ export function EthiopiaAtlasMap({
   const handlePinClick = (dest: Destination) => {
     const map = mapRef.current;
     if (!map) return;
+    clearLongPress();
     map.stop();
     setIsAutoTouring(false);
     setHoveredId(null);
+    setMobileGalleryDest(null);
     const { lat, lon } = getDestinationLatLon(dest);
     const pt = map.project([lon, lat]);
     const bounds = map.getContainer().getBoundingClientRect();
@@ -417,11 +470,9 @@ export function EthiopiaAtlasMap({
     }
   };
 
-  const cardPlacement = useMemo(() => {
-    if (!activeCardPos) return { flipLeft: false, flipUp: false };
-    const flipLeft = activeCardPos.x > viewportSize.w * 0.56;
-    const flipUp = activeCardPos.y > viewportSize.h * 0.58;
-    return { flipLeft, flipUp };
+  const desktopPopoverPos = useMemo(() => {
+    if (!activeCardPos) return null;
+    return clampDesktopPopover(activeCardPos.x, activeCardPos.y, viewportSize.w, viewportSize.h);
   }, [activeCardPos, viewportSize]);
 
   return (
@@ -464,42 +515,58 @@ export function EthiopiaAtlasMap({
                   onMouseLeave={() => isDesktop && scheduleCloseHoverCard(dest.id)}
                   onFocus={() => isDesktop && openHoverCard(dest.id)}
                   onBlur={() => isDesktop && scheduleCloseHoverCard(dest.id)}
-                  onClick={() => handlePinClick(dest)}
+                  onPointerDown={(e) => handlePinPointerDown(e, dest)}
+                  onPointerMove={handlePinPointerMove}
+                  onPointerUp={clearLongPress}
+                  onPointerCancel={clearLongPress}
+                  onContextMenu={(e) => {
+                    if (!isDesktop) e.preventDefault();
+                  }}
+                  onClick={() => {
+                    if (longPressTriggeredRef.current) {
+                      longPressTriggeredRef.current = false;
+                      return;
+                    }
+                    handlePinClick(dest);
+                  }}
                   whileTap={{ scale: 0.94, y: 2 }}
                   aria-label={`Explore ${dest.title} — ${dest.hoverHook}`}
                   className="photo-pin"
                   data-elevated={isElevated}
                   data-highlighted={isTourLit || isTourFocus}
+                  data-pressing={pressingPinId === dest.id}
                 >
                   <span className="photo-pin-image">
-                    {photo?.url ? <img src={photo.url} alt="" /> : dest.order}
+                    {photo?.url ? <img src={photo.url} alt="" draggable={false} /> : dest.order}
                   </span>
                 </motion.button>
               </div>
             );
           })}
 
-          {/* Photo preview on hover and during the guided route */}
+          {/* Desktop hover gallery popover (horizontal scroll of shots + Learn more wormhole arrow) */}
           <AnimatePresence>
-            {isDesktop && activePreviewDest && activeCardPos && !zoomingDestination && (
+            {isDesktop && activePreviewDest && desktopPopoverPos && !zoomingDestination && (
               <div
                 ref={hoverCardElemRef}
                 style={{
                   position: 'absolute',
-                  left: `${activeCardPos.x}px`,
-                  top: `${activeCardPos.y}px`,
+                  left: `${desktopPopoverPos.left}px`,
+                  top: `${desktopPopoverPos.top}px`,
                 }}
                 className="pointer-events-none z-50"
               >
-                <DestinationPreview
-                  key={activePreviewDest.id}
-                  destination={activePreviewDest}
-                  placement={cardPlacement}
-                  highlightTours={highlightTours}
-                  onMouseEnter={() => openHoverCard(activePreviewDest.id)}
-                  onMouseLeave={() => scheduleCloseHoverCard(activePreviewDest.id)}
-                  onOpen={() => handlePinClick(activePreviewDest)}
-                />
+                <div className="pointer-events-auto -m-4 p-4">
+                  <PinGalleryModal
+                    key={activePreviewDest.id}
+                    destination={activePreviewDest}
+                    mode="popover"
+                    highlightTours={highlightTours}
+                    onMouseEnter={() => openHoverCard(activePreviewDest.id)}
+                    onMouseLeave={() => scheduleCloseHoverCard(activePreviewDest.id)}
+                    onOpenStory={() => handlePinClick(activePreviewDest)}
+                  />
+                </div>
               </div>
             )}
           </AnimatePresence>
@@ -597,7 +664,7 @@ export function EthiopiaAtlasMap({
                         {(ordered.find((d) => d.id === mobileActiveId) ?? ordered[0])?.shortName ?? 'Explore Stops'}
                       </p>
                       <p className="truncate text-[10.5px] text-white/75">
-                        {ordered.length} stops · Trail &amp; 3D controls
+                        {ordered.length} stops · Hold pin for gallery
                       </p>
                     </div>
                   </button>
@@ -748,91 +815,40 @@ export function EthiopiaAtlasMap({
             )}
           </AnimatePresence>
         </div>
+
+        {/* Mobile press-and-hold pin gallery modal */}
+        <AnimatePresence>
+          {!isDesktop && mobileGalleryDest && !zoomingDestination && (
+            <PinGalleryModal
+              key={mobileGalleryDest.id}
+              destination={mobileGalleryDest}
+              mode="sheet"
+              highlightTours={highlightTours}
+              onClose={() => setMobileGalleryDest(null)}
+              onOpenStory={() => handlePinClick(mobileGalleryDest)}
+            />
+          )}
+        </AnimatePresence>
       </div>
     </main>
   );
 }
 
+function clampDesktopPopover(pinX: number, pinY: number, vw: number, vh: number) {
+  const popoverW = 388;
+  const popoverH = 318;
+  const gap = 30;
+  const edge = 18;
 
-function DestinationPreview({
-  destination,
-  placement,
-  highlightTours,
-  onMouseEnter,
-  onMouseLeave,
-  onOpen,
-}: {
-  destination: Destination;
-  placement: { flipLeft: boolean; flipUp: boolean };
-  highlightTours: boolean;
-  onMouseEnter: () => void;
-  onMouseLeave: () => void;
-  onOpen: () => void;
-}) {
-  const photo = getHoverPhoto(destination);
+  // Prefer right of pin; flip left when too close to right edge
+  let left = pinX + gap;
+  if (left + popoverW > vw - edge) {
+    left = pinX - gap - popoverW;
+  }
+  left = Math.max(edge, Math.min(vw - popoverW - edge, left));
 
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.9, y: 12 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.92, y: 8 }}
-      transition={{ type: 'spring', stiffness: 360, damping: 26 }}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-      onClick={onOpen}
-      className={`pointer-events-auto relative w-[286px] cursor-pointer ${
-        placement.flipLeft ? '-translate-x-[calc(100%+36px)]' : 'translate-x-[38px]'
-      } ${placement.flipUp ? '-translate-y-[82%]' : '-translate-y-[36%]'}`}
-    >
-      <div className="relative rounded-2xl bg-[#fbfcf8] p-2 shadow-[0_16px_48px_#071d2855]">
-        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#103b32]">
-          <AtlasImage
-            src={photo?.url}
-            alt={photo?.caption || destination.title}
-            fallbackBg="#1D150E"
-            fallbackAccent="#D98A2B"
-            className="transition-transform duration-700 hover:scale-105"
-          />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1A0F07]/75 via-transparent to-[#1A0F07]/20" />
+  // Center vertically relative to pin, clamped below FloatingHud and above .map-tools
+  const top = Math.max(84, Math.min(vh - popoverH - 88, pinY - popoverH * 0.46));
 
-          {highlightTours && destination.featuredInTours && (
-            <div className="absolute right-2 top-2 rounded bg-[#103b32] px-1.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FFF7DE]">
-              Next Trip
-            </div>
-          )}
-
-          <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.12em] text-[#F5E8CE]/95">
-            <span>{destination.coordinatesLabel}</span>
-            <span>{destination.elevation}</span>
-          </div>
-        </div>
-
-        <div className="relative px-1 pb-0.5 pt-2.5">
-          <div className="flex items-baseline justify-between gap-2">
-            <h3 className="font-display text-[19px] font-bold leading-snug text-[#103b32]">
-              {destination.title}
-            </h3>
-            <span className="shrink-0 font-mono text-[11px] uppercase tracking-[0.12em] text-[#103b32]">
-              No. {String(destination.order).padStart(2, '0')}
-            </span>
-          </div>
-
-          <p className="mt-1 line-clamp-2 text-[14px] leading-snug text-[#3b574f]">
-            &ldquo;{destination.hoverHook}&rdquo;
-          </p>
-
-          <div className="mt-2.5 flex items-center justify-between border-t border-[#5A3E24]/20 pt-2">
-            <span className="font-mono text-[11px] text-[#3b574f]">
-              {destination.photos.length} photos · {destination.videos.length} video
-              {destination.videos.length === 1 ? '' : 's'}
-            </span>
-            <span className="inline-flex items-center gap-1 font-carto text-[14px] font-bold text-[#103b32]">
-              Read story
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </span>
-          </div>
-        </div>
-      </div>
-    </motion.div>
-  );
+  return { left, top };
 }
