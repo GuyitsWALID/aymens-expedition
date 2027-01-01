@@ -31,6 +31,140 @@ export const AYMEN_PROFILE = {
   ],
 };
 
+export interface AymenPortrait {
+  id: string;
+  url: string;
+  title: string;
+  shortLocation: string;
+  location: string;
+  caption: string;
+  orientation: 'portrait' | 'landscape';
+  objectPosition?: string;
+}
+
+export const AYMEN_SMILE_GALLERY: AymenPortrait[] = [
+  {
+    id: 'aymen-langano-kayak',
+    url: '/ig/aymen/langano-kayak-grin.jpg',
+    title: 'Golden water & wide smiles',
+    shortLocation: 'Lake Langano',
+    location: 'Lake Langano · Rift Valley',
+    caption: 'Beaming from the bright yellow kayak out on the mineral-warm waters of Lake Langano.',
+    orientation: 'portrait',
+    objectPosition: '50% 24%',
+  },
+  {
+    id: 'aymen-ziway-sunlit',
+    url: '/ig/aymen/ziway-sunlit-portrait.jpg',
+    title: 'Lakeside morning light',
+    shortLocation: 'Lake Ziway',
+    location: 'Lake Ziway · Oromia',
+    caption: 'Open sky, calm Rift Valley water, and Aymen’s unmistakable warmth by the shore of Lake Ziway.',
+    orientation: 'portrait',
+    objectPosition: '50% 26%',
+  },
+  {
+    id: 'aymen-tana-boat',
+    url: '/ig/aymen/lake-tana-boat-laugh.jpg',
+    title: 'Crossing Lake Tana',
+    shortLocation: 'Lake Tana',
+    location: 'Lake Tana · Bahir Dar',
+    caption: 'Pure joy aboard the wooden boat heading across the birthplace of the Blue Nile.',
+    orientation: 'portrait',
+    objectPosition: '50% 34%',
+  },
+  {
+    id: 'aymen-dorze-shawl',
+    url: '/ig/aymen/dorze-shawl-smile.jpg',
+    title: 'Wrapped in Dorze weave',
+    shortLocation: 'Dorze Village',
+    location: 'Dorze Village · Arba Minch',
+    caption: 'Evening bonfire warmth wrapped in crimson-and-gold handwoven Dorze cloth in the Gamo Highlands.',
+    orientation: 'portrait',
+    objectPosition: '50% 30%',
+  },
+  {
+    id: 'aymen-wenchi-waterfall',
+    url: '/ig/aymen/wenchi-waterfall-peace.jpg',
+    title: 'Mist & emerald falls',
+    shortLocation: 'Wenchi Falls',
+    location: 'Wenchi Crater Lake · Oromia',
+    caption: 'Flashing a peace sign and a huge grin right beneath the cascading canyon waterfall inside Wenchi.',
+    orientation: 'portrait',
+    objectPosition: '50% 72%',
+  },
+  {
+    id: 'aymen-coffee-toast',
+    url: '/ig/aymen/coffee-ceremony-toast.jpg',
+    title: 'First cup of Ethiopian buna',
+    shortLocation: 'Coffee Ceremony',
+    location: 'Ethiopian Coffee Ceremony',
+    caption: 'Sharing freshly roasted Ethiopian coffee and easy laughter with travelers along the road.',
+    orientation: 'landscape',
+    objectPosition: '50% 24%',
+  },
+  {
+    id: 'aymen-afdera-float',
+    url: '/ig/aymen/lake-afdera-arms-wide.jpg',
+    title: 'Floating in the salt sea',
+    shortLocation: 'Lake Afdera',
+    location: 'Lake Afdera · Danakil Depression',
+    caption: 'Arms wide open in the buoyant hypersaline water of Lake Afdera in the heart of Afar.',
+    orientation: 'portrait',
+    objectPosition: '50% 30%',
+  },
+  {
+    id: 'aymen-wenchi-arch',
+    url: '/ig/aymen/wenchi-overlook-smile.jpg',
+    title: 'Above the volcanic rim',
+    shortLocation: 'Wenchi Rim',
+    location: 'Wenchi Rim · 2,880m',
+    caption: 'Standing beneath the Wenchi timber arch with the emerald crater lake glowing behind him.',
+    orientation: 'portrait',
+    objectPosition: '50% 32%',
+  },
+  {
+    id: 'aymen-arbaminch-croc',
+    url: '/ig/aymen/arbaminch-croc-grin.jpg',
+    title: 'Fearless guide energy',
+    shortLocation: 'Arba Minch',
+    location: 'Arba Minch · Southern Ethiopia',
+    caption: 'Smiling effortlessly while introducing guests to wildlife in the lush shade of Arba Minch.',
+    orientation: 'portrait',
+    objectPosition: '50% 24%',
+  },
+  {
+    id: 'aymen-hawassa-paddle',
+    url: '/ig/aymen/hawassa-paddle-smile.jpg',
+    title: 'Blue water, easy pace',
+    shortLocation: 'Lake Hawassa',
+    location: 'Lake Hawassa · Sidama',
+    caption: 'Paddle in hand and a sunlit grin drifting across Lake Hawassa.',
+    orientation: 'portrait',
+    objectPosition: '50% 28%',
+  },
+  {
+    id: 'aymen-harar-shuwalid',
+    url: '/ig/aymen/harar-shuwalid-smile.jpg',
+    title: 'Shuwalid celebration',
+    shortLocation: 'Harar Jugol',
+    location: 'Harar Jugol · City of Peace',
+    caption: 'Dressed in crisp white and beaming beside Harari elders and celebrants during the Shuwalid festival.',
+    orientation: 'portrait',
+    objectPosition: '50% 24%',
+  },
+  {
+    id: 'aymen-elsoda-fistbump',
+    url: '/ig/aymen/elsoda-fistbump-smile.jpg',
+    title: 'Deep south camaraderie',
+    shortLocation: 'Borana · El-Soda',
+    location: 'El-Soda Salt Crater · Borana',
+    caption: 'Big grins and a fist-bump high above the volcanic black salt lake of El-Soda in Borana.',
+    orientation: 'landscape',
+    objectPosition: '50% 22%',
+  },
+];
+
 export function buildWhatsAppLink(message: string): string {
   return `${AYMEN_PROFILE.whatsappUrl}?text=${encodeURIComponent(message)}`;
 }
