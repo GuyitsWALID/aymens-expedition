@@ -33,7 +33,7 @@ export function AboutDrawer({ onClose, onOpenTrips }: AboutDrawerProps) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-40 flex justify-end bg-[#1D1610]/30 backdrop-blur-[3px]"
+      className="fixed inset-0 z-40 flex justify-end bg-[#0E2821]/35 backdrop-blur-[3px]"
       onClick={onClose}
     >
       <motion.aside
@@ -62,25 +62,25 @@ export function AboutDrawer({ onClose, onOpenTrips }: AboutDrawerProps) {
 
         <div className="space-y-8 p-6 pb-12">
           {/* Editorial Hero Portrait */}
-          <div className="relative overflow-hidden rounded-[1.75rem] bg-[#221A14] shadow-[0_18px_42px_rgba(36,24,14,0.16)]">
+          <div className="relative overflow-hidden rounded-[1.5rem] bg-[#10261f] shadow-[0_18px_42px_rgba(8,30,22,0.18)]">
             <div className="aspect-[16/10] w-full">
               <AtlasImage
-                src="/images/dallol-hero.jpg"
-                alt="Aymen Mohammed — Ethiopia Field Atlas"
-                fallbackBg="#1D1510"
-                fallbackAccent="#D98A2B"
+                src="/ig/bale/tulu-dimtu-4377m.jpg"
+                alt="Aymen Mohammed at Tulu Dimtu, Bale Mountains"
+                fallbackBg="#10261f"
+                fallbackAccent="#2f6d56"
               />
             </div>
-            <div className="absolute inset-0 bg-gradient-to-t from-[#17110C]/92 via-[#17110C]/30 to-transparent" />
-            <div className="absolute bottom-5 left-5 right-5 text-[#FAF5EC]">
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#E5A03B]">
+            <div className="absolute inset-0 bg-gradient-to-t from-[#081c15]/92 via-[#081c15]/30 to-transparent" />
+            <div className="absolute bottom-5 left-5 right-5 text-[#F6FAF4]">
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#ffbd54]">
                 {AYMEN_PROFILE.creatorHandle} · {AYMEN_PROFILE.companyHandle}
               </p>
               <h2 className="mt-1 font-editorial text-3xl font-medium">
                 {AYMEN_PROFILE.fullName}
               </h2>
-              <p className="mt-1 inline-flex items-center gap-1.5 font-mono text-[11px] text-[#E8DFD1]">
-                <MapPin className="h-3.5 w-3.5 text-[#E5A03B]" />
+              <p className="mt-1 inline-flex items-center gap-1.5 font-mono text-[11px] text-white/80">
+                <MapPin className="h-3.5 w-3.5 text-[#ffbd54]" />
                 {AYMEN_PROFILE.baseCity} · Nationwide Guide
               </p>
             </div>
@@ -88,64 +88,52 @@ export function AboutDrawer({ onClose, onOpenTrips }: AboutDrawerProps) {
 
           {/* Grounded Bio */}
           <div className="space-y-4">
-            <blockquote className="border-l-2 border-[#B84524] pl-4 font-editorial text-xl italic leading-snug text-[#261C14]">
+            <blockquote className="border-l-2 border-[#155c45] pl-4 font-editorial text-xl italic leading-snug text-[#102c24]">
               &ldquo;{AYMEN_PROFILE.tagline}&rdquo;
             </blockquote>
 
-            <p className="text-[15px] leading-[1.8] text-[#4C3D2F]">
+            <p className="text-[15px] leading-[1.8] text-[#2c453d]">
               I&apos;m <strong>Aymen Mohammed</strong> — an Addis Ababa–based Ethiopian tour guide,
               adventure storyteller, video editor, and the lead guide behind{' '}
               <strong>Ethiopian Adventure Tour and Travel</strong>.
             </p>
-            <p className="text-[15px] leading-[1.8] text-[#4C3D2F]">
-              Whether I&apos;m guiding travelers across the burnt-orange sulfur crust of Dallol,
-              filming night monuments in Gondar, descending into Lalibela&apos;s rose volcanic rock
-              churches, or walking Piassa on Day 1 of Ramadan, my mission is simple: share the real,
-              living adventure of Ethiopia with warmth, local knowledge, and zero stiff agency
-              distance.
+            <p className="text-[15px] leading-[1.8] text-[#2c453d]">
+              From Dallol&apos;s sulfur flats and Lalibela&apos;s rose volcanic rock churches in the
+              north to Wenchi&apos;s emerald crater, Lake Langano, the Afro-alpine ridges of Bale
+              Mountains, Arba Minch&apos;s Dorze highlands, and the singing wells of Borana in the
+              deep south, my mission is simple: share the real, living adventure of Ethiopia with
+              warmth, local knowledge, and zero stiff agency distance.
             </p>
           </div>
 
           {/* Strictly Verified Public Metrics */}
           <div>
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8E6947]">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4c665e]">
               Verified Community &amp; Field Footprint
             </p>
             <div className="mt-3 grid grid-cols-2 gap-3">
               {AYMEN_PROFILE.verifiedStats.map((stat) => (
                 <div
                   key={stat.label}
-                  className="rounded-2xl border border-[#5E4934]/14 bg-[#FCF8F1] p-4 shadow-sm"
+                  className="rounded-2xl border border-[#103b32]/12 bg-white/80 p-4 shadow-sm"
                 >
-                  <p className="font-editorial text-2xl font-semibold text-[#1E1610]">
+                  <p className="font-editorial text-2xl font-semibold text-[#102c24]">
                     {stat.value}
                   </p>
-                  <p className="mt-0.5 text-[12.5px] font-semibold text-[#4B392A]">{stat.label}</p>
-                  <p className="mt-0.5 font-mono text-[10px] text-[#856D56]">{stat.sub}</p>
+                  <p className="mt-0.5 text-[12.5px] font-semibold text-[#1b4639]">{stat.label}</p>
+                  <p className="mt-0.5 font-mono text-[10px] text-[#536d65]">{stat.sub}</p>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Direct Channels & Social Ecosystem (Honest links, zero fabricated IG counts) */}
+          {/* Direct Channels & Social Ecosystem */}
           <div>
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8E6947]">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4c665e]">
               Follow &amp; Connect Directly
             </p>
             <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {[
-                {
-                  label: 'TikTok · Personal',
-                  handle: '@aymen_survival',
-                  href: AYMEN_PROFILE.links.tiktokPersonal,
-                  icon: Video,
-                },
-                {
-                  label: 'TikTok · Tour Company',
-                  handle: '@ethiopian_adventure_tour',
-                  href: AYMEN_PROFILE.links.tiktokCompany,
-                  icon: Video,
-                },
                 {
                   label: 'Instagram · Personal',
                   handle: '@aymen_survival',
@@ -157,6 +145,18 @@ export function AboutDrawer({ onClose, onOpenTrips }: AboutDrawerProps) {
                   handle: '@ethiopian_adventure_tour',
                   href: AYMEN_PROFILE.links.instagramCompany,
                   icon: Instagram,
+                },
+                {
+                  label: 'TikTok · Personal',
+                  handle: '@aymen_survival',
+                  href: AYMEN_PROFILE.links.tiktokPersonal,
+                  icon: Video,
+                },
+                {
+                  label: 'TikTok · Tour Company',
+                  handle: '@ethiopian_adventure_tour',
+                  href: AYMEN_PROFILE.links.tiktokCompany,
+                  icon: Video,
                 },
                 {
                   label: 'YouTube Shorts',
@@ -190,22 +190,22 @@ export function AboutDrawer({ onClose, onOpenTrips }: AboutDrawerProps) {
                     href={channel.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center justify-between gap-2 rounded-2xl border border-[#5E4934]/14 bg-[#FCF8F1] px-3.5 py-3 transition-all hover:border-[#B84524]/45 hover:bg-white"
+                    className="group flex items-center justify-between gap-2 rounded-2xl border border-[#103b32]/12 bg-white/80 px-3.5 py-3 transition-all hover:border-[#155c45]/45 hover:bg-white"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#EFE6D7] text-[#5C442E] transition-colors group-hover:bg-[#B84524] group-hover:text-white">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#e7f0e6] text-[#103b32] transition-colors group-hover:bg-[#103b32] group-hover:text-white">
                         <Icon className="h-4 w-4" />
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate text-[12.5px] font-semibold text-[#1F1711]">
+                        <p className="truncate text-[12.5px] font-semibold text-[#102c24]">
                           {channel.label}
                         </p>
-                        <p className="truncate font-mono text-[10px] text-[#7D664E]">
+                        <p className="truncate font-mono text-[10px] text-[#536d65]">
                           {channel.handle}
                         </p>
                       </div>
                     </div>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#9B8168] group-hover:text-[#B84524]" />
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#5a776d] group-hover:text-[#103b32]" />
                   </a>
                 );
               })}

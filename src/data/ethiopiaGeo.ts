@@ -1,22 +1,28 @@
 import type { Feature, FeatureCollection, LineString, Point } from 'geojson';
 import type { Destination } from '../types/atlas';
 
-/** Default Ethiopia center & bounding viewport for MapLibre GL */
-export const ETHIOPIA_DEFAULT_CENTER: [number, number] = [39.9, 9.15];
-export const ETHIOPIA_DEFAULT_ZOOM_DESKTOP = 5.45;
-export const ETHIOPIA_DEFAULT_ZOOM_MOBILE = 4.85;
+/** Default Ethiopia center & bounding viewport for MapLibre GL (frames Dallol 14.24°N to Borana 4.89°N) */
+export const ETHIOPIA_DEFAULT_CENTER: [number, number] = [39.6, 9.5];
+export const ETHIOPIA_DEFAULT_ZOOM_DESKTOP = 5.25;
+export const ETHIOPIA_DEFAULT_ZOOM_MOBILE = 4.65;
 
-/** Verified real-world WGS84 GPS coordinates for Ethiopian landmarks */
+/** Verified real-world WGS84 GPS coordinates for Aymen's Ethiopian expedition stops */
 export const ETHIOPIA_GPS_LANDMARKS = {
   addisAbaba: { lat: 9.032, lon: 38.747 },
   bahirDar: { lat: 11.593, lon: 37.391 },
   gondar: { lat: 12.608, lon: 37.469 },
   lalibela: { lat: 12.032, lon: 39.041 },
   dallol: { lat: 14.242, lon: 40.3 },
+  awash: { lat: 8.91, lon: 40.015 },
   harar: { lat: 9.313, lon: 42.138 },
+  wenchi: { lat: 8.787, lon: 37.885 },
+  langano: { lat: 7.62, lon: 38.71 },
+  hawassaWondo: { lat: 7.05, lon: 38.48 },
+  bale: { lat: 6.85, lon: 39.78 },
+  arbaMinch: { lat: 6.033, lon: 37.55 },
+  borana: { lat: 4.892, lon: 38.096 },
   simien: { lat: 13.23, lon: 38.07 },
   axum: { lat: 14.131, lon: 38.72 },
-  bale: { lat: 6.84, lon: 39.77 },
   omoValley: { lat: 5.55, lon: 36.55 },
 } as const;
 
@@ -49,7 +55,7 @@ export const EXPEDITION_REGION_LABELS_GEOJSON: FeatureCollection<Point> = {
     {
       type: 'Feature',
       properties: { title: 'SIMIEN MOUNTAINS', subtitle: 'ROOF OF AFRICA · 4,550M', kind: 'range' },
-      geometry: { type: 'Point', coordinates: [38.08, 13.26] },
+      geometry: { type: 'Point', coordinates: [38.12, 13.38] },
     },
     {
       type: 'Feature',
@@ -58,27 +64,12 @@ export const EXPEDITION_REGION_LABELS_GEOJSON: FeatureCollection<Point> = {
         subtitle: 'VOLCANIC SULPHUR DESERT & ERTA ALE',
         kind: 'basin',
       },
-      geometry: { type: 'Point', coordinates: [40.55, 13.78] },
+      geometry: { type: 'Point', coordinates: [40.95, 13.35] },
     },
     {
       type: 'Feature',
       properties: { title: 'AXUM', subtitle: 'ANCIENT KINGDOM OF AXUM', kind: 'heritage' },
       geometry: { type: 'Point', coordinates: [38.72, 14.15] },
-    },
-    {
-      type: 'Feature',
-      properties: { title: 'BLUE NILE FALLS', subtitle: 'TIS ABAY', kind: 'water' },
-      geometry: { type: 'Point', coordinates: [37.59, 11.49] },
-    },
-    {
-      type: 'Feature',
-      properties: { title: 'BALE MOUNTAINS', subtitle: 'AFRO-ALPINE PLATEAU · 4,377M', kind: 'range' },
-      geometry: { type: 'Point', coordinates: [39.77, 6.82] },
-    },
-    {
-      type: 'Feature',
-      properties: { title: 'RIFT VALLEY LAKES', subtitle: 'GREAT EAST AFRICAN RIFT', kind: 'water' },
-      geometry: { type: 'Point', coordinates: [38.45, 7.18] },
     },
     {
       type: 'Feature',
@@ -88,7 +79,7 @@ export const EXPEDITION_REGION_LABELS_GEOJSON: FeatureCollection<Point> = {
     {
       type: 'Feature',
       properties: { title: 'OMO VALLEY', subtitle: 'SOUTHERN FRONTIER', kind: 'heritage' },
-      geometry: { type: 'Point', coordinates: [36.35, 5.45] },
+      geometry: { type: 'Point', coordinates: [36.05, 5.45] },
     },
   ],
 };
@@ -112,7 +103,7 @@ export function buildExpeditionTrailGeoJson(
     const dy = b.lat - a.lat;
     const dist = Math.hypot(dx, dy) || 0.1;
     const curveSign = i % 2 === 0 ? -1 : 1;
-    const offset = Math.min(0.65, dist * 0.18) * curveSign;
+    const offset = Math.min(0.45, dist * 0.15) * curveSign;
     const nx = -dy / dist;
     const ny = dx / dist;
 
@@ -151,7 +142,23 @@ export function buildExpeditionTrailGeoJson(
   };
 }
 
-// Offset nearby stops to keep names clear of adjacent markers.
+const STOP_LABEL_POSITIONS: Record<string, string> = {
+  'dallol-danakil-depression': 'east',
+  'gondar-fasil-ghebbi': 'west',
+  'lalibela-rock-churches': 'east',
+  'bahir-dar-lake-tana': 'west',
+  'addis-ababa-piassa': 'north',
+  'awash-national-park': 'southeast',
+  'harar-jugol-night': 'east',
+  'wenchi-crater-lake': 'west',
+  'langano-abijatta-shalla': 'northwest',
+  'hawassa-wondo-genet': 'west',
+  'bale-mountains': 'east',
+  'arbaminch-dorze': 'west',
+  'borana-el-soda': 'south',
+};
+
+// Offset nearby stops away from adjacent pins so all 13 names remain crisp at country zoom.
 export function buildStopLabelsGeoJson(destinations: Destination[]): FeatureCollection<Point> {
   return {
     type: 'FeatureCollection',
@@ -162,9 +169,7 @@ export function buildStopLabelsGeoJson(destinations: Destination[]): FeatureColl
         properties: {
           id: dest.id,
           name: dest.shortName,
-          position: dest.id === 'gondar-fasil-ghebbi' ? 'west'
-            : dest.id === 'bahir-dar-lake-tana' ? 'southwest'
-            : dest.id === 'lalibela-rock-churches' ? 'southeast' : 'south',
+          position: STOP_LABEL_POSITIONS[dest.id] ?? 'south',
           elevation: dest.elevation,
           order: dest.order,
         },
@@ -176,4 +181,3 @@ export function buildStopLabelsGeoJson(destinations: Destination[]): FeatureColl
     }),
   };
 }
-

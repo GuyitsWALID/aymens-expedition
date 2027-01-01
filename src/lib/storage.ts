@@ -3,10 +3,10 @@ import type { Destination } from '../types/atlas';
 import { getDestinationLatLon } from '../data/ethiopiaGeo';
 
 const DB_NAME = 'aymen-atlas-db';
-const DB_VERSION = 5;
+const DB_VERSION = 6;
 const STORE_NAME = 'atlas-state';
-const RECORD_KEY = 'destinations-v5-maplibre-gps';
-const FALLBACK_LS_KEY = 'aymen-atlas-destinations-v5-maplibre-gps';
+const RECORD_KEY = 'destinations-v6-ig-verified';
+const FALLBACK_LS_KEY = 'aymen-atlas-destinations-v6-ig-verified';
 
 function openAtlasDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {

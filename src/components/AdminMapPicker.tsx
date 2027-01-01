@@ -143,7 +143,7 @@ export function AdminMapPicker({
         })}
       </div>
 
-      <div className="pointer-events-none absolute bottom-2 left-2 right-10 z-30 w-fit border border-[#5A3E24]/45 bg-[#22150B]/88 px-2.5 py-1 font-mono text-[9.5px] text-[#FAF0DC]">
+      <div className="pointer-events-none absolute left-2 top-2 z-30 w-fit rounded-md border border-white/20 bg-[#103B32]/85 px-2.5 py-1 font-mono text-[9.5px] text-[#F4F7F2] backdrop-blur-sm">
         Scroll to zoom · Click anywhere to pin &ldquo;{selectedName}&rdquo;
       </div>
     </div>

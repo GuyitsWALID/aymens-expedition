@@ -98,7 +98,7 @@ function createBlankDestination(order: number): Destination {
     photos: [
       {
         id: `photo-${Date.now()}`,
-        url: '/images/addis-piassa-2.jpg',
+        url: '/ig/bale/tulu-dimtu-4377m.jpg',
         caption: 'Replace or add your own uploaded photographs in the Story Media tab.',
         locationNote: 'Ethiopian Highlands',
       },

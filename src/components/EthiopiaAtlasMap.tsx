@@ -48,17 +48,20 @@ interface ProjectedPin {
   visible: boolean;
 }
 
-// Reserve clean breathing room below the slim translucent phone header so Dallol stays clear.
+// Frame all 13 stops cleanly from Dallol (14.24°N) down to Borana (4.89°N) on both desktop and phone.
 function overview(container: HTMLElement, desktop: boolean) {
   const height = container.clientHeight;
-  const north = desktop ? 9.85 : 9.95;
-  const available = Math.max(80, height / 2 - (desktop ? 82 : 132));
-  const fitHeight = Math.log2(available / ((14.25 - north) * 1.46));
-  const fitWidth = Math.log2(container.clientWidth / 14.4);
+  const centerLat = desktop ? 9.55 : 9.65;
+  const topPad = desktop ? 115 : 138;
+  const bottomPad = desktop ? 115 : 108;
+  const usableHalf = Math.max(90, Math.min(height / 2 - topPad, height / 2 - bottomPad));
+  const halfLatSpan = Math.max(14.3 - centerLat, centerLat - 4.85);
+  const fitHeight = Math.log2(usableHalf / (halfLatSpan * 1.44));
+  const fitWidth = Math.log2(container.clientWidth / (desktop ? 13.8 : 11.8));
   const targetZoom = desktop ? ETHIOPIA_DEFAULT_ZOOM_DESKTOP : ETHIOPIA_DEFAULT_ZOOM_MOBILE;
   return {
-    center: [ETHIOPIA_DEFAULT_CENTER[0], north] as [number, number],
-    zoom: Math.min(targetZoom, fitHeight, fitWidth),
+    center: [ETHIOPIA_DEFAULT_CENTER[0], centerLat] as [number, number],
+    zoom: Math.max(4.1, Math.min(targetZoom, fitHeight, fitWidth)),
   };
 }
 
