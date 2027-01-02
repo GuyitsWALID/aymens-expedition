@@ -513,7 +513,7 @@ export function EthiopiaAtlasMap({
                 }}
                 className={isElevated ? 'z-40' : 'z-20'}
               >
-                <motion.button
+                <button
                   type="button"
                   onMouseEnter={() => isDesktop && openHoverCard(dest.id)}
                   onMouseLeave={() => isDesktop && scheduleCloseHoverCard(dest.id)}
@@ -527,14 +527,21 @@ export function EthiopiaAtlasMap({
                     if (!isDesktop) e.preventDefault();
                   }}
                   onClick={() => {
+                    if (isDesktop) {
+                      openHoverCard(dest.id);
+                      return;
+                    }
                     if (longPressTriggeredRef.current) {
                       longPressTriggeredRef.current = false;
                       return;
                     }
                     handlePinClick(dest);
                   }}
-                  whileTap={{ scale: 0.94, y: 2 }}
-                  aria-label={`Explore ${dest.title} — ${dest.hoverHook}`}
+                  aria-label={
+                    isDesktop
+                      ? `Preview ${dest.title} photo gallery`
+                      : `Explore ${dest.title} — ${dest.hoverHook}`
+                  }
                   className="photo-pin"
                   data-elevated={isElevated}
                   data-highlighted={isTourLit || isTourFocus}
@@ -543,7 +550,7 @@ export function EthiopiaAtlasMap({
                   <span className="photo-pin-image">
                     {photo?.url ? <img src={photo.url} alt="" draggable={false} /> : dest.order}
                   </span>
-                </motion.button>
+                </button>
               </div>
             );
           })}
@@ -807,7 +814,7 @@ export function EthiopiaAtlasMap({
 
                             <div className="mt-1 flex items-center justify-between">
                               <span className="font-mono text-[10.5px] text-[#526e65]">
-                                {dest.photos.length} frames
+                                {new Set([...dest.photos, ...(dest.galleryPhotos ?? [])].map((p) => p.url)).size} frames
                               </span>
                               <span className="inline-flex items-center gap-0.5 text-[13px] font-semibold text-[#103b32]">
                                 Read story
@@ -843,10 +850,11 @@ export function EthiopiaAtlasMap({
 }
 
 function clampDesktopPopover(pinX: number, pinY: number, vw: number, vh: number) {
-  const popoverW = Math.min(540, vw * 0.43);
-  const popoverH = Math.min(Math.max(240, vh - 104), 255 + Math.min(popoverW, vh) * 0.483);
+  const popoverW = Math.min(720, vw * 0.56);
+  const cardSize = Math.min(popoverW * 0.38, vh * 0.4);
+  const popoverH = Math.min(Math.max(280, vh - 104), 275 + cardSize * 1.38);
   const gap = 30;
-  const edge = 18;
+  const edge = 20;
 
   // Prefer right of pin; flip left when too close to right edge
   let left = pinX + gap;
@@ -856,7 +864,7 @@ function clampDesktopPopover(pinX: number, pinY: number, vw: number, vh: number)
   left = Math.max(edge, Math.min(vw - popoverW - edge, left));
 
   // Center vertically relative to pin, clamped below FloatingHud and above .map-tools
-  const inset = Math.min(84, (vh - popoverH) / 2);
+  const inset = Math.min(82, (vh - popoverH) / 2);
   const top = Math.max(inset, Math.min(vh - popoverH - inset, pinY - popoverH * 0.46));
 
   return { left, top };

@@ -190,7 +190,15 @@ export function DestinationStoryView({
   const prevDest =
     ordered.length > 1 ? ordered[(currentIdx - 1 + ordered.length) % ordered.length] : null;
 
-  const photos = destination.photos;
+  const photos = useMemo(() => {
+    const seen = new Set<string>();
+    const combined = [...destination.photos, ...(destination.galleryPhotos ?? [])];
+    return combined.filter((p) => {
+      if (!p?.url || seen.has(p.url)) return false;
+      seen.add(p.url);
+      return true;
+    });
+  }, [destination.photos, destination.galleryPhotos]);
   const [photoIndex, setPhotoIndex] = useState(0);
   const [photoDirection, setPhotoDirection] = useState(1);
   const [lightboxOpen, setLightboxOpen] = useState(false);

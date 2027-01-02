@@ -1176,7 +1176,7 @@ export function StudioPanel({
                       </h2>
                       <p className="text-[13px] text-[#557068]">
                         {editingGallery
-                          ? 'Shown on pin hover or press-and-hold. Add as many shots as you like — independent from the story page.'
+                          ? 'Shown on pin hover or press-and-hold, and automatically included in the destination’s Learn more photo gallery.'
                           : 'Shown on the Learn more page. Star one as the map pin & hero cover.'}
                       </p>
                     </div>
