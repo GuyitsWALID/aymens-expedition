@@ -1,5 +1,5 @@
 import { initialGallery } from '../data/pinGalleries';
-import type { Destination } from '../types/atlas';
+import type { Destination, OrganizedTrip } from '../types/atlas';
 import { getDestinationLatLon } from '../data/ethiopiaGeo';
 
 const DB_NAME = 'aymen-atlas-db';
@@ -7,6 +7,8 @@ const DB_VERSION = 6;
 const STORE_NAME = 'atlas-state';
 const RECORD_KEY = 'destinations-v6-ig-verified';
 const FALLBACK_LS_KEY = 'aymen-atlas-destinations-v6-ig-verified';
+const TRIPS_RECORD_KEY = 'trips-v1-ig-curated';
+const TRIPS_FALLBACK_LS_KEY = 'aymen-atlas-trips-v1-ig-curated';
 
 function openAtlasDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -119,6 +121,76 @@ export async function clearStoredDestinations(): Promise<void> {
   }
 }
 
+export async function loadTrips(fallback: OrganizedTrip[]): Promise<OrganizedTrip[]> {
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const db = await openAtlasDb();
+    const stored = await new Promise<OrganizedTrip[] | undefined>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).get(TRIPS_RECORD_KEY);
+      req.onsuccess = () => resolve(req.result as OrganizedTrip[] | undefined);
+      req.onerror = () => reject(req.error);
+    });
+    db.close();
+    if (Array.isArray(stored)) {
+      return stored;
+    }
+  } catch {
+    try {
+      const raw = window.localStorage.getItem(TRIPS_FALLBACK_LS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as OrganizedTrip[];
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // Ignore storage read failures
+    }
+  }
+  return fallback;
+}
+
+export async function saveTrips(trips: OrganizedTrip[]): Promise<void> {
+  if (typeof window === 'undefined') return;
+  let db: IDBDatabase;
+  try {
+    db = await openAtlasDb();
+  } catch {
+    window.localStorage.setItem(TRIPS_FALLBACK_LS_KEY, JSON.stringify(trips));
+    return;
+  }
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(trips, TRIPS_RECORD_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+
+export async function clearStoredTrips(): Promise<void> {
+  if (typeof window === 'undefined') return;
+  try {
+    const db = await openAtlasDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete(TRIPS_RECORD_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  } catch {
+    // Ignore
+  }
+  try {
+    window.localStorage.removeItem(TRIPS_FALLBACK_LS_KEY);
+  } catch {
+    // Ignore
+  }
+}
+
 export function normalizeOrders(destinations: Destination[]): Destination[] {
   return [...destinations]
     .sort((a, b) => a.order - b.order)
@@ -174,13 +246,14 @@ export function compressImageFile(file: File, maxDimension = 1600, quality = 0.8
   });
 }
 
-export function downloadAtlasJson(destinations: Destination[]): void {
+export function downloadAtlasJson(destinations: Destination[], trips?: OrganizedTrip[]): void {
   if (typeof window === 'undefined') return;
   const payload = {
     schema: 'aymen-survival-field-atlas',
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     destinations: normalizeOrders(destinations),
+    ...(trips ? { trips } : {}),
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -191,6 +264,22 @@ export function downloadAtlasJson(destinations: Destination[]): void {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+
+export function parseImportedAtlasBundle(rawText: string): {
+  destinations: Destination[];
+  trips?: OrganizedTrip[];
+} {
+  const destinations = parseImportedAtlasJson(rawText);
+  const parsed = JSON.parse(rawText) as unknown;
+  const trips =
+    parsed &&
+    typeof parsed === 'object' &&
+    'trips' in parsed &&
+    Array.isArray((parsed as { trips: unknown }).trips)
+      ? ((parsed as { trips: OrganizedTrip[] }).trips)
+      : undefined;
+  return { destinations, trips };
 }
 
 export function parseImportedAtlasJson(rawText: string): Destination[] {

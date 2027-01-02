@@ -2,13 +2,17 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import type { Destination } from '../types/atlas';
+import type { Destination, OrganizedTrip } from '../types/atlas';
 import { STARTER_DESTINATIONS } from '../data/starterDestinations';
+import { STARTER_TRIPS } from '../data/starterTrips';
 import {
   clearStoredDestinations,
+  clearStoredTrips,
   loadDestinations,
+  loadTrips,
   normalizeOrders,
   saveDestinations,
+  saveTrips,
 } from '../lib/storage';
 import { StudioPanel } from './StudioPanel';
 
@@ -17,14 +21,19 @@ export function AdminStudioPage() {
   const [destinations, setDestinations] = useState<Destination[]>(() =>
     normalizeOrders(STARTER_DESTINATIONS)
   );
+  const [trips, setTrips] = useState<OrganizedTrip[]>(() => STARTER_TRIPS);
   const [saveFailed, setSaveFailed] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     let active = true;
-    void loadDestinations(STARTER_DESTINATIONS).then((loaded) => {
+    void Promise.all([
+      loadDestinations(STARTER_DESTINATIONS),
+      loadTrips(STARTER_TRIPS),
+    ]).then(([loadedDestinations, loadedTrips]) => {
       if (!active) return;
-      setDestinations(loaded);
+      setDestinations(loadedDestinations);
+      setTrips(loadedTrips);
       setHydrated(true);
     });
     return () => {
@@ -35,12 +44,18 @@ export function AdminStudioPage() {
   useEffect(() => {
     if (!hydrated) return;
     let current = true;
-    void saveDestinations(destinations).then(
-      () => { if (current) setSaveFailed(false); },
-      () => { if (current) setSaveFailed(true); }
+    void Promise.all([saveDestinations(destinations), saveTrips(trips)]).then(
+      () => {
+        if (current) setSaveFailed(false);
+      },
+      () => {
+        if (current) setSaveFailed(true);
+      }
     );
-    return () => { current = false; };
-  }, [destinations, hydrated]);
+    return () => {
+      current = false;
+    };
+  }, [destinations, trips, hydrated]);
 
   const handleChangeDestinations = useCallback((next: React.SetStateAction<Destination[]>) => {
     setDestinations((current) =>
@@ -50,7 +65,9 @@ export function AdminStudioPage() {
 
   const handleResetToStarter = useCallback(() => {
     void clearStoredDestinations();
+    void clearStoredTrips();
     setDestinations(normalizeOrders(STARTER_DESTINATIONS));
+    setTrips(STARTER_TRIPS);
   }, []);
 
   return (
@@ -58,7 +75,9 @@ export function AdminStudioPage() {
       <StudioPanel
         saveFailed={saveFailed}
         destinations={destinations}
+        trips={trips}
         onChangeDestinations={handleChangeDestinations}
+        onChangeTrips={setTrips}
         onResetToStarter={handleResetToStarter}
         onClose={() => router.push('/')}
         onPreviewDestination={(dest) => router.push(`/?place=${encodeURIComponent(dest.id)}`)}

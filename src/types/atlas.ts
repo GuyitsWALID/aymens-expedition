@@ -116,4 +116,35 @@ export interface TripFormatInfo {
   sampleRoutes: string[];
 }
 
+export interface TripPhoto {
+  id: string;
+  url: string;
+  caption: string;
+}
+
+export interface OrganizedTrip {
+  id: string;
+  title: string;
+  editionBadge?: string;
+  destinationLabel: string;
+  destinationId?: string;
+  /** ISO date YYYY-MM-DD */
+  startDate: string;
+  /** ISO date YYYY-MM-DD — trip automatically moves to Previous Trips once today > endDate */
+  endDate: string;
+  durationLabel: string;
+  departureCity: string;
+  priceLabel?: string;
+  spotsLabel?: string;
+  bannerUrl: string;
+  instagramPostUrl?: string;
+  summary: string;
+  highlights: string[];
+  included: string[];
+  whatToBring: string[];
+  photos: TripPhoto[];
+  /** Optional manual override so Aymen can archive a trip early before its date passes */
+  forceArchived?: boolean;
+}
+
 export type ActiveView = 'atlas' | 'stories' | 'trips' | 'about';

@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import type { ActiveView, Destination } from '../types/atlas';
+import type { ActiveView, Destination, OrganizedTrip } from '../types/atlas';
 import { STARTER_DESTINATIONS } from '../data/starterDestinations';
-import { loadDestinations, normalizeOrders } from '../lib/storage';
+import { getTodayIsoLocal, splitTripsByDate, STARTER_TRIPS } from '../data/starterTrips';
+import { loadDestinations, loadTrips, normalizeOrders } from '../lib/storage';
 import { PinFlight, type PinOrigin } from './PinFlight';
 import { FloatingHud } from './FloatingHud';
 import { EthiopiaAtlasMap } from './EthiopiaAtlasMap';
@@ -12,6 +13,7 @@ import { DestinationStoryView } from './DestinationStoryView';
 import { StoriesOverlay } from './StoriesOverlay';
 import { TripsDrawer } from './TripsDrawer';
 import { AboutDrawer } from './AboutDrawer';
+import { NextTripModal } from './NextTripModal';
 
 const VALID_PANELS: ActiveView[] = ['atlas', 'stories', 'trips', 'about'];
 
@@ -36,16 +38,20 @@ export function AtlasShell() {
   const [destinations, setDestinations] = useState<Destination[]>(() =>
     normalizeOrders(STARTER_DESTINATIONS)
   );
+  const [trips, setTrips] = useState<OrganizedTrip[]>(() => STARTER_TRIPS);
+  const [todayIso, setTodayIso] = useState<string>('2027-01-02');
   const [hydrated, setHydrated] = useState(false);
 
   const [activeView, setActiveView] = useState<ActiveView>('atlas');
   const [highlightTours, setHighlightTours] = useState(false);
+  const [nextTripModalTab, setNextTripModalTab] = useState<'next' | 'previous' | null>(null);
 
   const [origin, setOrigin] = useState<PinOrigin | null>(null);
   const [openDestination, setOpenDestination] = useState<Destination | null>(null);
 
   useEffect(() => {
     let active = true;
+    setTodayIso(getTodayIsoLocal());
 
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -58,9 +64,13 @@ export function AtlasShell() {
       }
     }
 
-    void loadDestinations(STARTER_DESTINATIONS).then((loaded) => {
+    void Promise.all([
+      loadDestinations(STARTER_DESTINATIONS),
+      loadTrips(STARTER_TRIPS),
+    ]).then(([loaded, loadedTrips]) => {
       if (!active) return;
       setDestinations(loaded);
+      setTrips(loadedTrips);
       setHydrated(true);
 
       if (typeof window !== 'undefined') {
@@ -115,7 +125,10 @@ export function AtlasShell() {
     setOrigin(null);
   }, []);
 
-  const isOverlayOpen = activeView !== 'atlas' || Boolean(openDestination);
+  const { upcoming } = splitTripsByDate(trips, todayIso);
+  const hasUpcomingTrip = upcoming.length > 0;
+  const isOverlayOpen =
+    activeView !== 'atlas' || Boolean(openDestination) || nextTripModalTab !== null;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -124,24 +137,49 @@ export function AtlasShell() {
           <FloatingHud
             activeView={activeView}
             highlightTours={highlightTours}
-            onSelectView={handleSelectView}
+            onSelectView={(view) => {
+              setNextTripModalTab(null);
+              handleSelectView(view);
+            }}
           />
         )}
 
-        <div inert={Boolean(openDestination)}>
+        <div inert={Boolean(openDestination) || nextTripModalTab !== null}>
           <EthiopiaAtlasMap
             destinations={destinations}
             zoomingDestination={openDestination}
             highlightTours={highlightTours}
+            hasUpcomingTrip={hasUpcomingTrip}
+            onOpenNextTripModal={() => {
+              setActiveView('atlas');
+              setNextTripModalTab('next');
+            }}
             onToggleHighlightTours={() => setHighlightTours((prev) => !prev)}
             onSelectDestination={handleSelectDestination}
             onOpenTrips={() => {
-              setHighlightTours(true);
-              setActiveView('trips');
+              setActiveView('atlas');
+              setNextTripModalTab('next');
             }}
             isOverlayOpen={isOverlayOpen}
           />
         </div>
+
+        <AnimatePresence>
+          {nextTripModalTab !== null && !openDestination && (
+            <NextTripModal
+              key="next-trip-modal"
+              trips={trips}
+              destinations={destinations}
+              todayIso={todayIso}
+              initialTab={nextTripModalTab}
+              onClose={() => setNextTripModalTab(null)}
+              onSelectDestination={(dest) => {
+                setNextTripModalTab(null);
+                handleSelectDestination(dest);
+              }}
+            />
+          )}
+        </AnimatePresence>
 
         <AnimatePresence>
           {activeView === 'stories' && !openDestination && (
@@ -159,8 +197,14 @@ export function AtlasShell() {
             <TripsDrawer
               key="trips-drawer"
               destinations={destinations}
+              trips={trips}
+              todayIso={todayIso}
               highlightTours={highlightTours}
               onToggleHighlightTours={() => setHighlightTours((prev) => !prev)}
+              onOpenNextTripModal={(tab) => {
+                setActiveView('atlas');
+                setNextTripModalTab(tab);
+              }}
               onClose={() => setActiveView('atlas')}
               onSelectDestination={(dest) => handleSelectDestination(dest)}
             />

@@ -6,6 +6,7 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowUp,
+  Calendar,
   Check,
   ChevronDown,
   Download,
@@ -31,33 +32,39 @@ import type {
   DestinationPhoto,
   FieldNote,
   MoodId,
+  OrganizedTrip,
   PinIconId,
   StoryPillar,
   VideoLink,
 } from '../types/atlas';
 import { MOOD_LIST } from '../data/moodThemes';
 import { ETHIOPIA_GPS_LANDMARKS, formatLatLon } from '../data/ethiopiaGeo';
+import { getTodayIsoLocal, splitTripsByDate } from '../data/starterTrips';
 import { PIN_ICON_OPTIONS, PinIcon } from './PinIcon';
 import { AdminMapPicker } from './AdminMapPicker';
 import { AtlasImage } from './AtlasImage';
 import { MadeByBadge } from './MadeByBadge';
+import { StudioTripsManager } from './StudioTripsManager';
 import {
   compressImageFile,
   downloadAtlasJson,
   normalizeOrders,
-  parseImportedAtlasJson,
+  parseImportedAtlasBundle,
 } from '../lib/storage';
 import { detectVideoPlatform, parseVideoUrl } from '../lib/videoParser';
 
 interface StudioPanelProps {
   saveFailed: boolean;
   destinations: Destination[];
+  trips: OrganizedTrip[];
   onChangeDestinations: React.Dispatch<React.SetStateAction<Destination[]>>;
+  onChangeTrips: React.Dispatch<React.SetStateAction<OrganizedTrip[]>>;
   onResetToStarter: () => void;
   onClose: () => void;
   onPreviewDestination: (dest: Destination) => void;
 }
 
+type StudioSection = 'stops' | 'trips';
 type EditorTab = 'pin' | 'story' | 'media' | 'gallery';
 
 const PILLARS: StoryPillar[] = [
@@ -127,7 +134,9 @@ const INPUT_CLASS =
 export function StudioPanel({
   saveFailed,
   destinations,
+  trips,
   onChangeDestinations,
+  onChangeTrips,
   onResetToStarter,
   onClose,
   onPreviewDestination,
@@ -136,7 +145,12 @@ export function StudioPanel({
     () => [...destinations].sort((a, b) => a.order - b.order),
     [destinations]
   );
+  const hasUpcomingTrip = useMemo(
+    () => splitTripsByDate(trips, getTodayIsoLocal()).upcoming.length > 0,
+    [trips]
+  );
 
+  const [studioSection, setStudioSection] = useState<StudioSection>('stops');
   const [selectedId, setSelectedId] = useState<string>(ordered[0]?.id ?? '');
   const [activeTab, setActiveTab] = useState<EditorTab>('pin');
   const [statusMessage, setStatusMessage] = useState<string>('Saved');
@@ -377,11 +391,16 @@ export function StudioPanel({
     if (!file) return;
     try {
       const text = await file.text();
-      const imported = parseImportedAtlasJson(text);
+      const { destinations: imported, trips: importedTrips } = parseImportedAtlasBundle(text);
       onChangeDestinations(imported);
+      if (importedTrips) onChangeTrips(importedTrips);
       if (imported[0]) setSelectedId(imported[0].id);
       setToolsMenuOpen(false);
-      flashStatus(`Imported ${imported.length} stops`);
+      flashStatus(
+        importedTrips
+          ? `Imported ${imported.length} stops & ${importedTrips.length} trips`
+          : `Imported ${imported.length} stops`
+      );
     } catch (err) {
       flashStatus(err instanceof Error ? err.message : 'Invalid JSON file');
     }
@@ -421,10 +440,42 @@ export function StudioPanel({
           </button>
 
           <div className="flex min-w-0 items-center gap-2">
-            <h1 className="truncate font-editorial text-[19px] font-semibold tracking-tight text-[#10261F]">
+            <h1 className="hidden truncate font-editorial text-[19px] font-semibold tracking-tight text-[#10261F] sm:block">
               Atlas Studio
             </h1>
-            <span className="hidden items-center gap-1 rounded-full bg-[#E3F0E7] px-2.5 py-0.5 text-[11px] font-medium text-[#16573F] sm:inline-flex">
+            <div className="inline-flex items-center gap-0.5 rounded-full border border-[#103B32]/14 bg-[#E6EFE7] p-0.5">
+              <button
+                type="button"
+                onClick={() => setStudioSection('stops')}
+                className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[12px] font-semibold transition-all ${
+                  studioSection === 'stops'
+                    ? 'bg-white text-[#103B32] shadow-xs'
+                    : 'text-[#446158] hover:text-[#10261F]'
+                }`}
+              >
+                <MapPin className="h-3.5 w-3.5" />
+                <span>Stops</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setStudioSection('trips')}
+                className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[12px] font-semibold transition-all ${
+                  studioSection === 'trips'
+                    ? 'bg-white text-[#103B32] shadow-xs'
+                    : 'text-[#446158] hover:text-[#10261F]'
+                }`}
+              >
+                <Calendar className="h-3.5 w-3.5" />
+                <span>Trips</span>
+                {hasUpcomingTrip && (
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 rounded-full bg-[#D98A2B]"
+                  />
+                )}
+              </button>
+            </div>
+            <span className="hidden items-center gap-1 rounded-full bg-[#E3F0E7] px-2.5 py-0.5 text-[11px] font-medium text-[#16573F] lg:inline-flex">
               <Check className="h-3 w-3" />
               {statusMessage}
             </span>
@@ -479,7 +530,7 @@ export function StudioPanel({
                     <button
                       type="button"
                       onClick={() => {
-                        downloadAtlasJson(ordered);
+                        downloadAtlasJson(ordered, trips);
                         setToolsMenuOpen(false);
                         flashStatus('Backup exported');
                       }}
@@ -550,6 +601,15 @@ export function StudioPanel({
         </p>
       )}
 
+      {studioSection === 'trips' ? (
+        <StudioTripsManager
+          trips={trips}
+          destinations={ordered}
+          onChangeTrips={onChangeTrips}
+          onFlashStatus={flashStatus}
+        />
+      ) : (
+      <>
       {/* MOBILE COMPACT STOP SWITCHER (SINGLE CLEAN ROW — ZERO CLUTTER!) */}
       <div className="sticky top-14 z-20 flex items-center justify-between gap-2 border-b border-[#103B32]/10 bg-white/95 px-3.5 py-2.5 backdrop-blur-md md:hidden">
         <button
@@ -1669,6 +1729,8 @@ export function StudioPanel({
           </motion.div>
         )}
       </AnimatePresence>
+      </>
+      )}
     </div>
   );
 }

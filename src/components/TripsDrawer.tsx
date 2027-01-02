@@ -5,22 +5,29 @@ import { motion } from 'framer-motion';
 import {
   ArrowUpRight,
   Building2,
+  Calendar,
   Check,
   Compass,
+  FolderOpen,
   MapPin,
   MessageCircle,
   Send,
+  Sparkles,
   User,
   Users,
   X,
 } from 'lucide-react';
-import type { Destination, TripFormatInfo } from '../types/atlas';
+import type { Destination, OrganizedTrip, TripFormatInfo } from '../types/atlas';
 import { AYMEN_PROFILE, buildWhatsAppLink, TRIP_FORMATS } from '../data/starterDestinations';
+import { formatTripDateRange, getCountdownLabel, splitTripsByDate } from '../data/starterTrips';
 
 interface TripsDrawerProps {
   destinations: Destination[];
+  trips: OrganizedTrip[];
+  todayIso: string;
   highlightTours: boolean;
   onToggleHighlightTours: () => void;
+  onOpenNextTripModal: (tab: 'next' | 'previous') => void;
   onClose: () => void;
   onSelectDestination: (dest: Destination) => void;
 }
@@ -34,11 +41,19 @@ const FORMAT_ICONS: Record<TripFormatInfo['id'], typeof User> = {
 
 export function TripsDrawer({
   destinations,
+  trips,
+  todayIso,
   highlightTours,
   onToggleHighlightTours,
+  onOpenNextTripModal,
   onClose,
   onSelectDestination,
 }: TripsDrawerProps) {
+  const { upcoming, previous } = useMemo(
+    () => splitTripsByDate(trips, todayIso),
+    [trips, todayIso]
+  );
+  const nextScheduled = upcoming[0] ?? null;
   const [selectedFormat, setSelectedFormat] = useState<TripFormatInfo['id']>('group');
   const [pickedStopIds, setPickedStopIds] = useState<string[]>(() =>
     destinations.filter((d) => d.featuredInTours).slice(0, 3).map((d) => d.id)
@@ -119,6 +134,80 @@ export function TripsDrawer({
         </div>
 
         <div className="space-y-8 p-6 pb-12">
+          {/* Aligned Live Next Scheduled Trip / Previous Trips Card */}
+          {nextScheduled ? (
+            <div className="overflow-hidden rounded-2xl border border-[#103B32]/16 bg-white shadow-sm">
+              <div className="relative aspect-[21/9] w-full overflow-hidden bg-[#103B32]">
+                <img
+                  src={nextScheduled.bannerUrl}
+                  alt={nextScheduled.title}
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#081F19]/92 via-[#081F19]/30 to-transparent" />
+                <span className="absolute left-3.5 top-3 inline-flex items-center gap-1 rounded-full bg-[#FFBD54] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#0E241C]">
+                  <Sparkles className="h-3 w-3" />
+                  Next Trip · {getCountdownLabel(nextScheduled, todayIso)}
+                </span>
+                <div className="absolute inset-x-3.5 bottom-3 text-white">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#91D9B0]">
+                    {formatTripDateRange(nextScheduled.startDate, nextScheduled.endDate)} ·{' '}
+                    {nextScheduled.durationLabel}
+                  </p>
+                  <h3 className="mt-0.5 font-display text-lg font-medium leading-snug">
+                    {nextScheduled.title}
+                  </h3>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                <button
+                  type="button"
+                  onClick={() => onOpenNextTripModal('next')}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#103B32] px-3.5 py-1.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#175245]"
+                >
+                  View Banner, Packing &amp; Details
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#FFBD54]" />
+                </button>
+                {previous.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenNextTripModal('previous')}
+                    className="inline-flex cursor-pointer items-center gap-1 text-[12px] font-semibold text-[#1B5343] hover:underline"
+                  >
+                    <FolderOpen className="h-3.5 w-3.5" />
+                    {previous.length} past trips
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-[#103B32]/14 bg-white/85 p-4">
+              <div className="flex items-start gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAF2EC] text-[#103B32]">
+                  <Calendar className="h-4.5 w-4.5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13.5px] font-semibold text-[#103B32]">
+                    No planned group trip currently
+                  </p>
+                  <p className="mt-0.5 text-[12.5px] text-[#4C665E]">
+                    Check out photos from our previous organized trips or build a private/custom
+                    inquiry below.
+                  </p>
+                  {previous.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenNextTripModal('previous')}
+                      className="mt-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#103B32] px-3.5 py-1.5 text-[12px] font-semibold text-white hover:bg-[#175245]"
+                    >
+                      <FolderOpen className="h-3.5 w-3.5 text-[#FFBD54]" />
+                      Browse Previous Trip Folders ({previous.length})
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Guide-first Intro + Map Highlight Control */}
           <div className="border-y border-[#103B32]/14 py-5">
             <p className="text-[14.5px] leading-relaxed text-[#2D473F]">

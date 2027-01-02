@@ -37,6 +37,8 @@ interface EthiopiaAtlasMapProps {
   destinations: Destination[];
   zoomingDestination: Destination | null;
   highlightTours: boolean;
+  hasUpcomingTrip: boolean;
+  onOpenNextTripModal: () => void;
   onToggleHighlightTours: () => void;
   onSelectDestination: (destination: Destination, pin: PinOrigin) => void;
   onOpenTrips: () => void;
@@ -74,7 +76,8 @@ export function EthiopiaAtlasMap({
   destinations,
   zoomingDestination,
   highlightTours,
-  onToggleHighlightTours,
+  hasUpcomingTrip,
+  onOpenNextTripModal,
   onSelectDestination,
   onOpenTrips,
   isOverlayOpen,
@@ -599,11 +602,22 @@ export function EthiopiaAtlasMap({
             {isAutoTouring ? <Pause /> : <Play className="fill-current" />}
             {isAutoTouring ? 'Pause Trail' : 'Follow Trail'}
           </button>
-          <button type="button" aria-pressed={highlightTours} onClick={() => {
-            if (!highlightTours) setIsAutoTouring(false);
-            onToggleHighlightTours();
-          }}>
-            <Compass /> Next Trips
+          <button
+            type="button"
+            onClick={() => {
+              setIsAutoTouring(false);
+              setHoveredId(null);
+              onOpenNextTripModal();
+            }}
+          >
+            <Compass />
+            Next Trip
+            {hasUpcomingTrip && (
+              <span
+                aria-hidden="true"
+                className="ml-0.5 inline-block h-1.5 w-1.5 rounded-full bg-[#ffbd54] shadow-[0_0_8px_#ffbd54]"
+              />
+            )}
           </button>
           <button type="button" aria-pressed={is3DMode} onClick={() => setIs3DMode((value) => !value)}>
             <Mountain /> 3D Relief
@@ -757,8 +771,20 @@ export function EthiopiaAtlasMap({
                   >
                     <Mountain /> 3D
                   </button>
-                  <button type="button" onClick={onOpenTrips}>
-                    <Compass /> Next Trips
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileDrawerOpen(false);
+                      onOpenTrips();
+                    }}
+                  >
+                    <Compass /> Next Trip
+                    {hasUpcomingTrip && (
+                      <span
+                        aria-hidden="true"
+                        className="ml-0.5 inline-block h-1.5 w-1.5 rounded-full bg-[#ffbd54]"
+                      />
+                    )}
                   </button>
                 </div>
 
